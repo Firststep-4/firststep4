@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FirstStep4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* 設計: 深緑の地にオレンジを1点だけ。数字(レベル・週)を大きく見せる、1画面1アクションのスマホアプリ */
+:root{
+  --bg:#F3F6F2; --card:#FFFFFF; --ink:#1B2722; --muted:#5C6B64; --line:#D9E2DC;
+  --brand:#13322B; --on-brand:#FFFFFF; --accent:#E5571F; --tint:#E3EFE8;
+  --up:#1E7A4C; --hold:#4A6275; --down:#A8650A; --stop:#B3261E;
+  --font:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1815; --card:#16241F; --ink:#EAF1ED; --muted:#9BB0A6; --line:#2A3D35;
+  --brand:#0A1F1A; --on-brand:#FFFFFF; --accent:#FF7A3D; --tint:#1D3329;
+  --up:#5CCB8F; --hold:#9CB6C9; --down:#F0B35A; --stop:#FF8A80; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0E1815; --card:#16241F; --ink:#EAF1ED; --muted:#9BB0A6; --line:#2A3D35;
+  --brand:#0A1F1A; --on-brand:#FFFFFF; --accent:#FF7A3D; --tint:#1D3329;
+  --up:#5CCB8F; --hold:#9CB6C9; --down:#F0B35A; --stop:#FF8A80; color-scheme:dark;}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.7;-webkit-text-size-adjust:100%}
+.app{max-width:480px;margin:0 auto;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:14px 0 10px}
+.mark{font-weight:900;font-size:18px;letter-spacing:.02em}
+.mark b{color:var(--accent)}
+.iconbtn{background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer}
+h1{font-size:28px;line-height:1.35;margin:8px 0 12px;font-weight:900;text-wrap:balance}
+h2{font-size:20px;line-height:1.4;margin:0 0 8px;font-weight:700;text-wrap:balance}
+p{margin:0 0 12px}
+.muted{color:var(--muted);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
+.hero{background:var(--brand);color:var(--on-brand);border-radius:18px;padding:22px 18px;margin:6px 0 16px}
+.hero .muted{color:#B9CFC5}
+.big{font-size:56px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums}
+.big small{font-size:18px;font-weight:700;margin-left:4px}
+.btn{display:block;width:100%;min-height:52px;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:900;font-size:17px;padding:12px 16px;cursor:pointer;margin:10px 0 0}
+.btn.sub{background:transparent;color:var(--ink);border:1.5px solid var(--line);font-weight:700}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn:focus-visible,.opt:focus-visible,.chip:focus-visible,.iconbtn:focus-visible,.row:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.opt{display:block;width:100%;text-align:left;min-height:54px;margin:0 0 10px;padding:12px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;cursor:pointer}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--tint);font-weight:700}
+.dots{display:flex;gap:6px;margin:4px 0 14px}
+.dots i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.dots i.on{background:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.chip{min-height:44px;min-width:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.chip.rpe{flex:1;border-radius:12px;font-weight:900;font-size:18px}
+.label{font-weight:700;margin:14px 0 6px}
+.pill{display:inline-block;padding:2px 12px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;background:var(--hold)}
+.pill.up{background:var(--up)}.pill.down{background:var(--down)}.pill.refer{background:var(--stop)}.pill.lvl{background:var(--brand);color:var(--on-brand)}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px;font:inherit;color:var(--ink);cursor:pointer}
+.row.done{border-left-color:var(--up)}.row.skip{border-left-color:var(--down)}.row.pain{border-left-color:var(--stop)}
+.row .day{font-weight:900;font-size:22px;width:34px;text-align:center}
+.row .main{flex:1;min-width:0}
+.row .sub{font-size:13px;color:var(--muted)}
+.stripe{border-left:6px solid var(--hold)}.stripe.up{border-left-color:var(--up)}.stripe.down{border-left-color:var(--down)}.stripe.refer{border-left-color:var(--stop)}
+.stats{display:flex;gap:10px;margin:10px 0}
+.stat{flex:1;background:var(--tint);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}
+.ex{list-style:none;margin:0;padding:0}
+.ex li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.ex li:last-child{border-bottom:0}
+.tag{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 6px;white-space:nowrap}
+.tag.light{color:var(--down);border-color:var(--down)}
+.note{font-size:13px;color:var(--muted);border-top:1px solid var(--line);margin-top:24px;padding-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+.warn{border-left:6px solid var(--stop)}
+.hero .pill.lvl{background:var(--accent)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <span class="mark">First<b>Step</b>4</span>
+    <button class="iconbtn" data-act="about" id="aboutBtn" type="button">設定</button>
+  </header>
+  <main id="app" aria-live="polite"></main>
+  <p class="note">診断や治療のアドバイスはしません。ここに出る数字は学生が決めた仮の値で、専門家の確認はこれからです。体調に不安があるときは、保護者や先生に相談してください。</p>
+</div>
+<script>
+// FirstStep4(仮称) 判定ロジック  ※数値はすべて「仮の値」。現場の先生の意見(1名)を参考に調整済み。10名のテスト結果で再調整する前提。
+// 使い方: node firststep4_logic.js  → 末尾のテストが実行されます
+
+// ---------- 1. 初回ヒアリングの点数化 ----------
+// 各質問の選択肢の番号(0から始まる)がそのまま点数になる
+const QUESTIONS = {
+  club: ['入っていない', '週1〜2日', '週3〜4日', '週5日以上'],            // 0〜3点
+  otherExercise: ['ほぼしない', '週1〜2日', '週3日以上'],                  // 0〜2点
+  experience: ['なし', '半年未満', '半年〜1年', '1年以上'],               // 0〜3点
+  runMinutes: ['走れない', '5分未満', '5〜15分', '15分以上'],             // 0〜3点
+};
+
+// 合計点(0〜11)→レベル(1〜5)
+function scoreToLevel(total) {
+  if (total <= 1) return 1;
+  if (total <= 3) return 2;
+  if (total <= 6) return 3;
+  if (total <= 9) return 4;
+  return 5;
+}
+
+// answers: { club:0-3, otherExercise:0-2, experience:0-3, runMinutes:0-3, hasWarningSymptom:boolean }
+function decideStartLevel(answers) {
+  // 胸の痛み・めまいなどがある場合は点数にせず、相談を案内して終了(診断はしない)
+  if (answers.hasWarningSymptom) {
+    return { ok: false, message: '先に保護者や先生に相談してください。' };
+  }
+  const total = answers.club + answers.otherExercise + answers.experience + answers.runMinutes;
+  let level = scoreToLevel(total);
+  // 今の体力に近い「連続で走れる時間」が0点なら、経験が長くてもレベル2まで
+  if (answers.runMinutes === 0) level = Math.min(level, 2);
+  // 部活に入っていない人は、運動部の人と運動の強さが同じとは言えないため、レベル3までにする
+  // (現場の先生の意見: 運動部所属/非所属は分けて考えるべき)
+  const group = answers.club > 0 ? '運動部' : 'それ以外';
+  if (answers.club === 0) level = Math.min(level, 3);
+  // 一段低めから始める(レベル1は1のまま)
+  const startLevel = Math.max(1, level - 1);
+  return { ok: true, total, level, startLevel, group };
+}
+
+// ---------- 2. 4週間プログラム ----------
+// レベルごとの基本メニュー(週の回数・1回の分数)。先に用意した表から「選ぶ」方式
+const BASE_PLAN = {
+  1: { sessions: 2, minutes: 20 },
+  2: { sessions: 3, minutes: 20 },
+  3: { sessions: 3, minutes: 30 },
+  4: { sessions: 4, minutes: 30 },
+  5: { sessions: 4, minutes: 40 },
+};
+// 同じ部位が2日連続にならないよう、この順番で回す
+const MENU_ROTATION = ['全身A', '下半身', '上半身', '全身B'];
+
+// availableDays: 運動できる曜日(0=日〜6=土)。少なくとも1日は休養日にする
+function buildWeek(level, volumeFactor, availableDays) {
+  const base = BASE_PLAN[level];
+  const days = [...new Set(availableDays)].sort((a, b) => a - b);
+  const maxDays = Math.min(base.sessions, days.length, 6); // 週7日は運動しない
+  // 使える曜日から、間隔がなるべく空くように選ぶ
+  const picked = [];
+  for (let i = 0; i < maxDays; i++) {
+    picked.push(days[Math.floor((i * days.length) / maxDays)]);
+  }
+  return picked.map((day, i) => ({
+    day,
+    menu: MENU_ROTATION[i % MENU_ROTATION.length],
+    minutes: Math.round(base.minutes * volumeFactor),
+  }));
+}
+
+// ---------- 3. 週末の自動調整 ----------
+// records: 1週間の記録。{ planned:true, done:boolean, rpe:1〜5(きつさ), pain: null|'knee'|'shoulder'... }[]
+// state:   { level:1〜5, volumeFactor:1.0〜1.3 }
+const RULES = {
+  painReferCount: 2,      // 同じ部位の痛みがこの回数以上 → 受診を勧める(1回の週は、その部位を休んで1段階下げる)
+  lowAchievement: 0.6,    // 達成率がこれ未満 → 下げる
+  highAchievement: 0.8,   // 達成率がこれ以上 かつ…
+  lowRpe: 2.5,            // …きつさ平均がこれ以下 → 上げる
+  highRpe: 4,             // きつさ平均がこれ以上 → 下げる
+  upStep: 1.05,           // 上げるときは前週比+5%(先生の意見: 10%は大きすぎる)
+  maxFactor: 1.3,         // 同じレベルでの上限
+  earlyWeeks: 4,          // 始めて間もない最初の期間(週)。痛めやすいので上限を低くする
+  earlyMaxFactor: 1.15,   // その間の上限
+};
+
+function judgeWeek(records, state, weekNo) {
+  const planned = records.filter(r => r.planned);
+  const done = planned.filter(r => r.done);
+  const achievement = planned.length ? done.length / planned.length : 0;
+  const rpes = done.map(r => r.rpe).filter(v => typeof v === 'number');
+  const avgRpe = rpes.length ? rpes.reduce((a, b) => a + b, 0) / rpes.length : 0;
+
+  // 痛みを部位ごとに数える(痛みが最優先)
+  const painCount = {};
+  records.forEach(r => { if (r.pain) painCount[r.pain] = (painCount[r.pain] || 0) + 1; });
+  const painParts = Object.keys(painCount);
+  const worst = painParts.find(p => painCount[p] >= RULES.painReferCount);
+
+  const info = { achievement, avgRpe, painCount };
+
+  if (worst) {
+    return { action: 'refer', reason: `${worst}の痛みが${painCount[worst]}回。運動を止めて受診を勧める`, next: state, ...info };
+  }
+  if (painParts.length > 0) {
+    // 痛みが1回でも、負荷は据え置かず1段階下げ、その部位の種目は休むか軽くする
+    return { action: 'down', reason: `${painParts.join('・')}の痛みが1回。1段階下げて、その部位の種目は軽くする`, lightenParts: painParts, next: { level: Math.max(1, state.level - 1), volumeFactor: 1.0 }, ...info };
+  }
+  if (achievement < RULES.lowAchievement || avgRpe >= RULES.highRpe) {
+    return { action: 'down', reason: '達成率が低い、またはきつい。1段階下げる', next: { level: Math.max(1, state.level - 1), volumeFactor: 1.0 }, ...info };
+  }
+  if (achievement >= RULES.highAchievement && avgRpe <= RULES.lowRpe) {
+    const early = typeof weekNo === 'number' && weekNo <= RULES.earlyWeeks;
+    const cap = early ? RULES.earlyMaxFactor : RULES.maxFactor;
+    const factor = Math.min(state.volumeFactor * RULES.upStep, cap);
+    return { action: 'up', reason: '余裕あり。前週比+5%(上限あり)', next: { level: state.level, volumeFactor: Math.round(factor * 100) / 100 }, ...info };
+  }
+  return { action: 'hold', reason: '据え置き', next: state, ...info };
+}
+
+
+</script>
+<script>
+(function(){
+'use strict';
+const KEY='firststep4.v1';
+const DAYS=['日','月','火','水','木','金','土'];
+const PARTS=['ひざ','かた','こし','あしくび','その他'];
+const LEVEL_NAME={1:'ゆっくり入門',2:'入門',3:'ふつう',4:'しっかり',5:'もりもり'};
+const Q=[
+  {id:'club',t:'いま、部活動に入っていますか？',h:'入っている場合は、週に何日くらい活動していますか。'},
+  {id:'otherExercise',t:'部活以外で、運動する日は週に何日ありますか？',h:'体育の授業は数えません。'},
+  {id:'experience',t:'筋トレやランニングを続けた経験は？',h:'いちばん長く続いた期間で選んでください。'},
+  {id:'runMinutes',t:'いま、休まずに連続で走れるのはどのくらい？',h:'ゆっくりしたペースでかまいません。'}
+];
+const MENU={
+ '全身A':[['スクワット','ひざ'],['膝つき腕立て伏せ','かた'],['プランク','こし']],
+ '下半身':[['スクワット','ひざ'],['ランジ','ひざ'],['かかと上げ','あしくび']],
+ '上半身':[['膝つき腕立て伏せ','かた'],['タオルロウ','かた'],['バードドッグ','こし']],
+ '全身B':[['ヒップリフト','こし'],['スクワット','ひざ'],['腕立て伏せ(壁)','かた']]
+};
+// スマホアプリ(Capacitor)の中では、端末の保存領域(Preferences)にも二重に保存する。
+// ブラウザの保存領域は、端末の空きが少ないときなどに消されることがあるため。
+const NP=(function(){try{const c=window.Capacitor;return(c&&c.isNativePlatform&&c.isNativePlatform()&&c.Plugins&&c.Plugins.Preferences)||null}catch(e){return null}})();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){const v=JSON.stringify(S);try{localStorage.setItem(KEY,v)}catch(e){} if(NP){try{NP.set({key:KEY,value:v})}catch(e){}}}
+function wipe(){try{localStorage.removeItem(KEY)}catch(e){} if(NP){try{NP.remove({key:KEY})}catch(e){}}}
+let S=load();
+const ui={screen:null,q:0,ans:{},days:[1,3,5],warn:null,rec:null,confirmReset:false,about:false};
+const $=document.getElementById('app');
+const h=(s)=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const wk=()=>S.weeks[S.cur];
+
+function screen(){
+  if(ui.about) return 'about';
+  if(ui.screen) return ui.screen;
+  if(!S) return 'welcome';
+  if(S.status==='referred') return 'stop';
+  if(S.status==='finished') return 'finished';
+  if(wk().review) return 'review';
+  return ui.rec?'record':'home';
+}
+
+function dots(n,total){let s='<div class="dots" aria-hidden="true">';for(let i=0;i<total;i++)s+='<i class="'+(i<=n?'on':'')+'"></i>';return s+'</div>'}
+
+function vWelcome(){return `
+<div class="hero"><p class="muted" style="margin:0">運動を始めたばかりの人へ</p>
+<h1>最初の4週間を、<br>けがなく続ける。</h1>
+<p style="margin:0">5つの質問に答えると、いまの自分に合ったメニューを4週間分つくります。毎回「きつさ」と「痛み」を記録すると、来週の量を自動で決め直します。</p></div>
+<div class="card"><h2>はじめる前に</h2>
+<p class="muted">記録はこの端末のブラウザにだけ保存されます。名前やメールアドレスは聞きません。</p>
+<p class="muted" style="margin:0">所要時間は約1分です。</p></div>
+<button class="btn" data-act="begin" type="button">はじめる</button>`}
+
+function vQ(){
+  const total=6, i=ui.q;
+  if(i===0){return dots(0,total)+`
+<h2>最近、胸の痛みやめまいを感じたことはありますか？</h2>
+<p class="muted">運動のあとに、いつもと違う強い痛みや、立っていられないほどのめまいがあった場合も「ある」を選んでください。</p>
+<button class="opt" data-act="warn" data-v="0" aria-pressed="${ui.warn===false}" type="button">ない</button>
+<button class="opt" data-act="warn" data-v="1" aria-pressed="${ui.warn===true}" type="button">ある</button>`}
+  if(i<=4){
+    const q=Q[i-1],opts=QUESTIONS[q.id],cur=ui.ans[q.id];
+    return dots(i,total)+`<h2>${h(q.t)}</h2><p class="muted">${h(q.h)}</p>`+
+    opts.map((o,k)=>`<button class="opt" data-act="ans" data-id="${q.id}" data-v="${k}" aria-pressed="${cur===k}" type="button">${h(o)}</button>`).join('')+
+    `<button class="btn sub" data-act="back" type="button">もどる</button>`}
+  return dots(5,total)+`<h2>運動できる曜日を選んでください</h2>
+<p class="muted">週に1日は必ず休みにします。選んだ日のなかから、間隔があくように割り振ります。</p>
+<div class="chips" role="group" aria-label="曜日">`+
+  DAYS.map((d,k)=>`<button class="chip" data-act="day" data-v="${k}" aria-pressed="${ui.days.includes(k)}" type="button">${d}</button>`).join('')+
+  `</div><button class="btn" data-act="calc" ${ui.days.length?'':'disabled'} type="button">メニューをつくる</button>
+<button class="btn sub" data-act="back" type="button">もどる</button>`}
+
+function vConsult(){return `
+<div class="card warn"><h2>先に、保護者や先生に相談してください</h2>
+<p>胸の痛みやめまいがあるときは、アプリでメニューをつくりません。まず身近な大人に伝えて、必要なら医療機関で相談してください。</p>
+<p class="muted" style="margin:0">体調が落ち着いて相談できたら、また最初からやり直せます。</p></div>
+<button class="btn sub" data-act="restartIntake" type="button">最初にもどる</button>`}
+
+function vResult(){const r=ui.result;return `
+<div class="hero"><p class="muted" style="margin:0">あなたのスタートは</p>
+<div class="big">レベル${r.startLevel}<small>${LEVEL_NAME[r.startLevel]}</small></div>
+<p style="margin:10px 0 0">点数は${r.total}点(0〜11点)でレベル${r.level}でした。けがを防ぐため、一段低いレベルから始めます。</p></div>
+<div class="card"><h2>週あたりの目安</h2>
+<p style="margin:0">週${BASE_PLAN[r.startLevel].sessions}回 × 1回${BASE_PLAN[r.startLevel].minutes}分。休養日を必ず入れます。</p>
+${r.cap?'<p class="muted" style="margin:8px 0 0">「連続で走れない」ため、レベルの上限を2にしています。</p>':''}
+${r.group==='それ以外'&&scoreToLevel(r.total)>3&&!r.cap?'<p class="muted" style="margin:8px 0 0">部活に入っていないため、レベルの上限を3にしています。</p>':''}</div>
+<button class="btn" data-act="start" type="button">4週間を始める</button>
+<button class="btn sub" data-act="restartIntake" type="button">答えなおす</button>`}
+
+function weekStat(w){const done=w.sessions.filter(s=>s.done!==null).length;return {done,total:w.sessions.length}}
+function sessLabel(s){
+  if(s.done===null) return ['','まだ記録していません'];
+  const p=s.pain?`・${s.pain}が痛い`:'';
+  if(s.done) return [s.pain?'pain':'done',`やった・きつさ${s.rpe}${p}`];
+  return [s.pain?'pain':'skip',`できなかった${p}`];
+}
+function exList(w,menu){const light=w.lighten||[];
+  return '<ul class="ex">'+MENU[menu].map(([n,p])=>`<li><span>${h(n)}</span><span>${light.includes(p)?'<span class="tag light">軽めに</span> ':''}<span class="tag">${h(p)}</span></span></li>`).join('')+'</ul>'}
+
+function vHome(){
+  const w=wk(),st=weekStat(w),all=st.done===st.total;
+  return `
+<div class="hero"><p class="muted" style="margin:0">4週間のうち</p>
+<div class="big">第${w.n}週</div>
+<p style="margin:10px 0 0"><span class="pill lvl">レベル${w.level}</span> 　負荷 ×${w.factor.toFixed(2)}　1回${w.sessions[0]?w.sessions[0].minutes:0}分</p></div>
+${(w.lighten&&w.lighten.length)?`<div class="card stripe down"><b>先週の痛み:</b> ${h(w.lighten.join('・'))}の種目は軽めにやってください。痛むときは、その種目を休んでかまいません。</div>`:''}
+<h2>今週の予定 <span class="muted">${st.done}/${st.total}回 記録ずみ</span></h2>
+${w.sessions.map((s,i)=>{const [c,t]=sessLabel(s);return `<button class="row ${c}" data-act="open" data-i="${i}" type="button"><span class="day">${DAYS[s.day]}</span><span class="main"><b>${h(s.menu)}</b> ・ ${s.minutes}分<br><span class="sub">${h(t)}</span></span><span aria-hidden="true">›</span></button>`}).join('')}
+<button class="btn" data-act="review" ${all?'':'disabled'} type="button">今週をふりかえる</button>
+${all?'':`<p class="muted" style="text-align:center;margin-top:8px">あと${st.total-st.done}回、記録すると進めます。できなかった日も「できなかった」と記録してください。</p>`}`}
+
+function vRecord(){
+  const w=wk(),r=ui.rec,s=w.sessions[r.i];
+  const rpeCap=['らくらく','ちょうどいい','少しきつい','きつい','ぎりぎり'];
+  return `
+<button class="iconbtn" data-act="closeRec" type="button">‹ もどる</button>
+<h2 style="margin-top:12px">${DAYS[s.day]}曜日 ${h(s.menu)} ${s.minutes}分</h2>
+<div class="card">${exList(w,s.menu)}<p class="muted" style="margin:8px 0 0">ウォームアップ5分と、おわりのストレッチもやりましょう。種目は仮のサンプルです。</p></div>
+<div class="label">やりましたか？</div>
+<div class="chips"><button class="chip" data-act="done" data-v="1" aria-pressed="${r.done===true}" type="button">やった</button>
+<button class="chip" data-act="done" data-v="0" aria-pressed="${r.done===false}" type="button">できなかった</button></div>
+${r.done===true?`<div class="label">きつさ(1〜5)</div>
+<div class="chips">${[1,2,3,4,5].map(k=>`<button class="chip rpe" data-act="rpe" data-v="${k}" aria-pressed="${r.rpe===k}" type="button">${k}</button>`).join('')}</div>
+<p class="muted">${r.rpe?`${r.rpe} = ${rpeCap[r.rpe-1]}`:'1 = らくらく ／ 5 = ぎりぎり'}</p>`:''}
+<div class="label">痛みはありましたか？</div>
+<div class="chips"><button class="chip" data-act="pain" data-v="" aria-pressed="${r.pain===null}" type="button">なし</button>
+${PARTS.map(p=>`<button class="chip" data-act="pain" data-v="${p}" aria-pressed="${r.pain===p}" type="button">${p}</button>`).join('')}</div>
+<button class="btn" data-act="saveRec" ${(r.done===null||(r.done&&!r.rpe))?'disabled':''} type="button">記録する</button>`}
+
+const ACT={up:['up','来週は少し増やします'],hold:['','来週も同じ量です'],down:['down','来週は一段階らくにします'],refer:['refer','運動をお休みして、相談してください']};
+function vReview(){
+  const w=wk(),v=w.review,a=ACT[v.action];
+  const last=w.n===4;
+  const btn=v.action==='refer'?'<button class="btn" data-act="goStop" type="button">次にすることを見る</button>'
+    :last?'<button class="btn" data-act="finish" type="button">4週間をふりかえる</button>'
+    :`<button class="btn" data-act="nextWeek" type="button">第${w.n+1}週をつくる</button>`;
+  return `
+<div class="card stripe ${a[0]}"><span class="pill ${a[0]}">${h(a[1])}</span>
+<h2 style="margin-top:10px">第${w.n}週のけっか</h2>
+<p style="margin:0">${h(v.reason)}</p></div>
+<div class="stats"><div class="stat"><span class="muted">達成率</span><b>${Math.round(v.achievement*100)}%</b></div>
+<div class="stat"><span class="muted">きつさ平均</span><b>${v.avgRpe?v.avgRpe.toFixed(1):'-'}</b></div></div>
+${v.lightenParts&&v.lightenParts.length?`<p class="muted">来週は ${h(v.lightenParts.join('・'))} の種目を軽めにします(つらければ休んでかまいません)。</p>`:''}
+${btn}`}
+
+function vStop(){return `
+<div class="card warn"><h2>運動をお休みして、相談してください</h2>
+<p>同じ場所の痛みが続いています。アプリは原因を判断できません。保護者や顧問の先生に伝えて、医療機関で相談してください。</p>
+<p class="muted" style="margin:0">相談が終わるまで、この場所を使う運動はやめておきましょう。</p></div>
+<button class="btn sub" data-act="about" type="button">記録を消して最初からやる</button>`}
+
+function vFinished(){
+  const rows=S.weeks.map(w=>`<tr><td>第${w.n}週</td><td>レベル${w.level}</td><td>×${w.factor.toFixed(2)}</td><td>${w.review?Math.round(w.review.achievement*100)+'%':'-'}</td></tr>`).join('');
+  return `
+<div class="hero"><p class="muted" style="margin:0">おつかれさまでした</p><h1 style="margin-bottom:0">4週間、完走です。</h1></div>
+<div class="card"><table><thead><tr><th>週</th><th>レベル</th><th>負荷</th><th>達成率</th></tr></thead><tbody>${rows}</tbody></table></div>
+<p>最初の4週間を乗り切れました。ここから先は、いまのレベルを土台に、自分のペースで続けてください。</p>
+<button class="btn sub" data-act="about" type="button">記録を消して最初からやる</button>`}
+
+function vAbout(){return `
+<button class="iconbtn" data-act="closeAbout" type="button">‹ もどる</button>
+<h2 style="margin-top:12px">設定とデータ</h2>
+<div class="card"><p>記録はこの端末のブラウザにだけ保存されます。外部のサーバーには送りません。</p>
+<p class="muted" style="margin:0">判定のルールは、痛み → 達成率・きつさ の順に確認し、痛みが同じ場所で週2回以上なら受診を勧めます。数字は仮の値です。</p></div>
+<button class="btn ${ui.confirmReset?'':'sub'}" data-act="reset" type="button">${ui.confirmReset?'本当に消す(もう一度押す)':'記録をすべて消す'}</button>`}
+
+function render(){
+  const sc=screen();
+  const map={welcome:vWelcome,q:vQ,consult:vConsult,result:vResult,home:vHome,record:vRecord,review:vReview,stop:vStop,finished:vFinished,about:vAbout};
+  $.innerHTML=map[sc]();
+  document.getElementById('aboutBtn').hidden=!S||sc==='about';
+  window.scrollTo(0,0);
+}
+
+function newWeek(n,level,factor,lighten){
+  const sessions=buildWeek(level,factor,S.days).map(s=>({day:s.day,menu:s.menu,minutes:s.minutes,done:null,rpe:null,pain:null}));
+  return {n,level,factor,lighten:lighten||[],sessions,review:null};
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]'); if(!b) return;
+  const a=b.dataset.act,v=b.dataset.v;
+  switch(a){
+    case 'begin': ui.screen='q';ui.q=0;ui.ans={};ui.warn=null;break;
+    case 'warn': ui.warn=v==='1'; if(ui.warn){ui.screen='consult'}else{ui.q=1} break;
+    case 'ans': ui.ans[b.dataset.id]=Number(v); ui.q+=1; break;
+    case 'back': ui.q=Math.max(0,ui.q-1); break;
+    case 'day': {const k=Number(v);ui.days=ui.days.includes(k)?ui.days.filter(x=>x!==k):ui.days.concat(k).sort((x,y)=>x-y);break}
+    case 'calc': {
+      const r=decideStartLevel(Object.assign({},ui.ans,{hasWarningSymptom:false}));
+      r.cap=ui.ans.runMinutes===0&&scoreToLevel(r.total)>2;
+      ui.result=r;ui.screen='result';break}
+    case 'restartIntake': ui.screen='q';ui.q=0;ui.ans={};ui.warn=null;break;
+    case 'start': {
+      const r=ui.result;
+      S={v:1,status:'active',days:ui.days.slice(),startLevel:r.startLevel,total:r.total,cur:0,weeks:[]};
+      S.weeks.push(newWeek(1,r.startLevel,1.0,[]));
+      ui.screen=null;save();break}
+    case 'open': {const i=Number(b.dataset.i),s=wk().sessions[i];ui.rec={i,done:s.done,rpe:s.rpe,pain:s.pain};break}
+    case 'closeRec': ui.rec=null;break;
+    case 'done': ui.rec.done=v==='1'; if(!ui.rec.done) ui.rec.rpe=null; break;
+    case 'rpe': ui.rec.rpe=Number(v);break;
+    case 'pain': ui.rec.pain=v||null;break;
+    case 'saveRec': {const s=wk().sessions[ui.rec.i];s.done=ui.rec.done;s.rpe=ui.rec.done?ui.rec.rpe:null;s.pain=ui.rec.pain;ui.rec=null;save();break}
+    case 'review': {
+      const w=wk();
+      const recs=w.sessions.map(s=>({planned:true,done:s.done,rpe:s.rpe,pain:s.pain}));
+      const r=judgeWeek(recs,{level:w.level,volumeFactor:w.factor},w.n);
+      w.review={action:r.action,reason:r.reason,achievement:r.achievement,avgRpe:r.avgRpe,lightenParts:r.lightenParts||null,next:r.next};
+      save();break}
+    case 'nextWeek': {const w=wk(),nx=w.review.next;S.weeks.push(newWeek(w.n+1,nx.level,nx.volumeFactor,w.review.lightenParts||[]));S.cur+=1;save();break}
+    case 'goStop': S.status='referred';save();break;
+    case 'finish': S.status='finished';save();break;
+    case 'about': ui.about=true;ui.confirmReset=false;break;
+    case 'closeAbout': ui.about=false;ui.confirmReset=false;break;
+    case 'reset':
+      if(!ui.confirmReset){ui.confirmReset=true;break}
+      wipe();
+      S=null;ui.about=false;ui.screen=null;ui.rec=null;ui.confirmReset=false;break;
+  }
+  render();
+});
+if(NP&&!S){
+  // 起動時、ブラウザ側の保存が空でも、Preferencesに残っていれば復元する
+  NP.get({key:KEY}).then(r=>{try{if(r&&r.value){S=JSON.parse(r.value);localStorage.setItem(KEY,r.value)}}catch(e){} render()}).catch(()=>render());
+}else{render()}
+})();
+</script>
+</body>
+</html>
