@@ -76,6 +76,21 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
 .warn{border-left:6px solid var(--stop)}
 .hero .pill.lvl{background:var(--accent)}
+.two{display:flex;gap:10px}.two .btn{margin-top:14px;font-size:15px;padding:10px 8px}
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bd{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);font-size:14px;line-height:1.5}
+.bd.on{border-color:var(--accent);background:var(--tint)}.bd.off{opacity:.6}
+.cardimg{display:block;width:100%;height:auto;aspect-ratio:1/1;border-radius:14px;border:1px solid var(--line);background:var(--tint);margin:0 0 4px}
+input.txt{display:block;width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;padding:8px 14px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)}
+input.txt:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.msgline{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--tint);font-size:14px}
+.mem{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px}
+.mem.me{border-color:var(--accent)}
+.mem .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.mem .stamps{display:flex;gap:8px;margin-top:8px}
+.stampbtn{flex:1;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.stampbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.code{font-size:30px;font-weight:900;letter-spacing:.18em;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -206,6 +221,43 @@ function judgeWeek(records, state, weekNo) {
   return { action: 'hold', reason: '据え置き', next: state, ...info };
 }
 
+// ---------- 4. 連続週とバッジ ----------
+// weeks: [{ sessions:[{done:null|boolean, pain:null|string}], review:null|{achievement:0〜1} }]
+// 「つづけた週」= 予定の6割以上できた週。いちばん新しい週から、さかのぼって数える
+const STREAK_MIN = 0.6;
+
+function summarize(weeks, finished) {
+  let totalDone = 0, perfectWeek = false, painFreeWeek = false;
+  weeks.forEach(w => {
+    w.sessions.forEach(s => { if (s.done === true) totalDone++; });
+    if (w.review) {
+      if (w.review.achievement >= 1) perfectWeek = true;
+      const hadPain = w.sessions.some(s => s.pain);
+      if (!hadPain && w.review.achievement >= STREAK_MIN) painFreeWeek = true;
+    }
+  });
+  let streak = 0;
+  for (let i = weeks.length - 1; i >= 0; i--) {
+    const w = weeks[i];
+    if (!w.review) continue;                       // まだふりかえっていない今週は数えない
+    if (w.review.achievement >= STREAK_MIN) streak++; else break;
+  }
+  return { totalDone, perfectWeek, painFreeWeek, streak, finished: !!finished };
+}
+
+const BADGES = [
+  { id: 'first',    name: 'はじめの一歩',   desc: 'はじめて「やった」を記録',         test: s => s.totalDone >= 1 },
+  { id: 'three',    name: '3回やった',      desc: '合計3回やった',                   test: s => s.totalDone >= 3 },
+  { id: 'perfect',  name: '1週間やりきった', desc: '1週間の予定を、ぜんぶやった',      test: s => s.perfectWeek },
+  { id: 'painfree', name: 'けがなし1週',    desc: '痛みなしで1週間を終えた',          test: s => s.painFreeWeek },
+  { id: 'streak2',  name: '2週つづけた',    desc: '2週つづけて、予定の6割以上できた',  test: s => s.streak >= 2 },
+  { id: 'finished', name: '4週間、完走',    desc: '最初の4週間を最後までやった',      test: s => s.finished },
+];
+
+function earnedBadges(summary) {
+  return BADGES.map(b => ({ id: b.id, name: b.name, desc: b.desc, earned: !!b.test(summary) }));
+}
+
 
 </script>
 <script>
@@ -234,13 +286,14 @@ function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return
 function save(){const v=JSON.stringify(S);try{localStorage.setItem(KEY,v)}catch(e){} if(NP){try{NP.set({key:KEY,value:v})}catch(e){}}}
 function wipe(){try{localStorage.removeItem(KEY)}catch(e){} if(NP){try{NP.remove({key:KEY})}catch(e){}}}
 let S=load();
-const ui={screen:null,q:0,ans:{},days:[1,3,5],warn:null,rec:null,confirmReset:false,about:false};
+const ui={screen:null,q:0,ans:{},days:[1,3,5],warn:null,rec:null,confirmReset:false,about:false,sub:null,nickIn:'',codeIn:'',busy:false,msg:'',gdata:null,gerr:false,confirmLeave:false,cardUrl:null};
 const $=document.getElementById('app');
 const h=(s)=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const wk=()=>S.weeks[S.cur];
 
 function screen(){
   if(ui.about) return 'about';
+  if(ui.sub&&S) return ui.sub;
   if(ui.screen) return ui.screen;
   if(!S) return 'welcome';
   if(S.status==='referred') return 'stop';
@@ -256,7 +309,7 @@ function vWelcome(){return `
 <h1>最初の4週間を、<br>けがなく続ける。</h1>
 <p style="margin:0">5つの質問に答えると、いまの自分に合ったメニューを4週間分つくります。毎回「きつさ」と「痛み」を記録すると、来週の量を自動で決め直します。</p></div>
 <div class="card"><h2>はじめる前に</h2>
-<p class="muted">記録はこの端末のブラウザにだけ保存されます。名前やメールアドレスは聞きません。</p>
+<p class="muted">記録はこの端末にだけ保存されます。名前やメールアドレスは聞きません。友達グループに入ったときだけ、ニックネームと達成回数を見せ合います。</p>
 <p class="muted" style="margin:0">所要時間は約1分です。</p></div>
 <button class="btn" data-act="begin" type="button">はじめる</button>`}
 
@@ -316,7 +369,8 @@ ${(w.lighten&&w.lighten.length)?`<div class="card stripe down"><b>先週の痛�
 <h2>今週の予定 <span class="muted">${st.done}/${st.total}回 記録ずみ</span></h2>
 ${w.sessions.map((s,i)=>{const [c,t]=sessLabel(s);return `<button class="row ${c}" data-act="open" data-i="${i}" type="button"><span class="day">${DAYS[s.day]}</span><span class="main"><b>${h(s.menu)}</b> ・ ${s.minutes}分<br><span class="sub">${h(t)}</span></span><span aria-hidden="true">›</span></button>`}).join('')}
 <button class="btn" data-act="review" ${all?'':'disabled'} type="button">今週をふりかえる</button>
-${all?'':`<p class="muted" style="text-align:center;margin-top:8px">あと${st.total-st.done}回、記録すると進めます。できなかった日も「できなかった」と記録してください。</p>`}`}
+${all?'':`<p class="muted" style="text-align:center;margin-top:8px">あと${st.total-st.done}回、記録すると進めます。できなかった日も「できなかった」と記録してください。</p>`}
+${navBtns()}`}
 
 function vRecord(){
   const w=wk(),r=ui.rec,s=w.sessions[r.i];
@@ -364,22 +418,245 @@ function vFinished(){
 <div class="hero"><p class="muted" style="margin:0">おつかれさまでした</p><h1 style="margin-bottom:0">4週間、完走です。</h1></div>
 <div class="card"><table><thead><tr><th>週</th><th>レベル</th><th>負荷</th><th>達成率</th></tr></thead><tbody>${rows}</tbody></table></div>
 <p>最初の4週間を乗り切れました。ここから先は、いまのレベルを土台に、自分のペースで続けてください。</p>
+${navBtns()}
 <button class="btn sub" data-act="about" type="button">記録を消して最初からやる</button>`}
 
 function vAbout(){return `
 <button class="iconbtn" data-act="closeAbout" type="button">‹ もどる</button>
 <h2 style="margin-top:12px">設定とデータ</h2>
-<div class="card"><p>記録はこの端末のブラウザにだけ保存されます。外部のサーバーには送りません。</p>
+<div class="card"><p>記録はこの端末にだけ保存されます。友達グループに入った場合だけ、ニックネーム・今週の達成回数・つづけた週数・もらったスタンプが、グループの人に見える形で保存されます。痛み、きつさ、点数、メニューは送りません。</p>
 <p class="muted" style="margin:0">判定のルールは、痛み → 達成率・きつさ の順に確認し、痛みが同じ場所で週2回以上なら受診を勧めます。数字は仮の値です。</p></div>
 <button class="btn ${ui.confirmReset?'':'sub'}" data-act="reset" type="button">${ui.confirmReset?'本当に消す(もう一度押す)':'記録をすべて消す'}</button>`}
 
-function render(){
+function render(keep){
   const sc=screen();
-  const map={welcome:vWelcome,q:vQ,consult:vConsult,result:vResult,home:vHome,record:vRecord,review:vReview,stop:vStop,finished:vFinished,about:vAbout};
+  const map={welcome:vWelcome,q:vQ,consult:vConsult,result:vResult,home:vHome,record:vRecord,review:vReview,stop:vStop,finished:vFinished,about:vAbout,badges:vBadges,group:vGroup};
   $.innerHTML=map[sc]();
-  document.getElementById('aboutBtn').hidden=!S||sc==='about';
-  window.scrollTo(0,0);
+  document.getElementById('aboutBtn').hidden=!S||sc==='about'||sc==='badges'||sc==='group';
+  if(!keep) window.scrollTo(0,0);
+  if(sc==='badges') paintCard();
 }
+
+
+// ---------- 友達と共有(バッジ・記録カード・グループ) ----------
+// Firebaseの設定。SETUP_FIREBASE.md の手順で作った値を、ここに貼る。
+// 「YOUR_」のままなら、グループ機能は「準備中」と表示され、何も送信されない。
+const FB_CONFIG={apiKey:'AIzaSyDbI6Dxd2YZFqutTLeQgUqIlXI8X-LzMMY',authDomain:'firststep4-63931.firebaseapp.com',projectId:'firststep4-63931',appId:'1:853909255480:web:80ffaf300ac97be9d77dcd'};
+const FB_VER='10.12.2';
+const KINDS={clap:['👏','ナイス'],muscle:['💪','がんばろう'],fire:['🔥','すごい']};
+const MAX_MEMBERS=10;
+
+function makeFirebaseSocial(cfg){
+  let M=null,db=null,uid=null;
+  async function load(){
+    if(M) return M;
+    const base='https://www.gstatic.com/firebasejs/'+FB_VER+'/';
+    const [A,AU,FS]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
+    const app=A.initializeApp(cfg);
+    const auth=AU.getAuth(app);
+    db=FS.getFirestore(app);
+    M={AU,FS,auth};
+    return M;
+  }
+  async function init(){
+    if(uid) return uid;
+    const m=await load();
+    await m.auth.authStateReady();
+    if(!m.auth.currentUser) await m.AU.signInAnonymously(m.auth);
+    uid=m.auth.currentUser.uid;
+    return uid;
+  }
+  return {
+    ready:true,
+    init,
+    async push(code,nick,st){
+      const id=await init(),m=await load();
+      await m.FS.setDoc(m.FS.doc(db,'rooms',code,'members',id),{nick:nick,done:st.done,planned:st.planned,streak:st.streak,week:st.week,total:st.total,ts:m.FS.serverTimestamp()});
+    },
+    async fetch(code){
+      const id=await init(),m=await load();
+      const [a,b]=await Promise.all([m.FS.getDocs(m.FS.collection(db,'rooms',code,'members')),m.FS.getDocs(m.FS.collection(db,'rooms',code,'stamps'))]);
+      return {me:id,
+        members:a.docs.map(d=>{const x=d.data();return {uid:d.id,nick:x.nick,done:x.done,planned:x.planned,streak:x.streak,week:x.week,total:x.total}}),
+        stamps:b.docs.map(d=>{const x=d.data();return {fromUid:x.fromUid,toUid:x.toUid,kind:x.kind,day:x.day}})};
+    },
+    async stamp(code,toUid,kind,fromNick){
+      const id=await init(),m=await load();
+      const day=new Date().toISOString().slice(0,10);
+      await m.FS.setDoc(m.FS.doc(db,'rooms',code,'stamps',id+'_'+toUid+'_'+kind+'_'+day),{fromUid:id,toUid:toUid,kind:kind,day:day,fromNick:fromNick});
+    },
+    async leave(code){
+      const id=await init(),m=await load();
+      await m.FS.deleteDoc(m.FS.doc(db,'rooms',code,'members',id));
+    }
+  };
+}
+// テスト用に window.__SOCIAL_MOCK で差し替えられる
+const Social=window.__SOCIAL_MOCK||(/^YOUR_/.test(FB_CONFIG.apiKey)?{ready:false}:makeFirebaseSocial(FB_CONFIG));
+
+// グループに送るのは、この5つの数字だけ(痛み・きつさ・点数・メニューは含めない)
+function shareStats(){const m=myStats();return {week:m.week,done:m.done,planned:m.planned,streak:m.streak,total:m.total}}
+function myStats(){
+  const w=wk(),sm=summarize(S.weeks,S.status==='finished');
+  return {week:w.n,done:w.sessions.filter(x=>x.done===true).length,planned:w.sessions.length,streak:sm.streak,total:sm.totalDone,sm};
+}
+function navBtns(){return '<div class="two"><button class="btn sub" data-act="openBadges" type="button">バッジと記録カード</button><button class="btn sub" data-act="openGroup" type="button">なかま</button></div>'}
+
+function vBadges(){
+  const st=myStats(),b=earnedBadges(st.sm),n=b.filter(x=>x.earned).length;
+  return `<button class="iconbtn" data-act="closeSub" type="button">‹ もどる</button>
+<h2 style="margin-top:12px">バッジと記録カード</h2>
+<div class="stats"><div class="stat"><span class="muted">つづけた週</span><b>${st.streak}</b></div><div class="stat"><span class="muted">合計</span><b>${st.total}回</b></div></div>
+<div class="bgrid">${b.map(x=>`<div class="bd ${x.earned?'on':'off'}"><b>${x.earned?'★ ':'☆ '}${h(x.name)}</b><br><span class="muted">${h(x.desc)}</span></div>`).join('')}</div>
+<p class="muted" style="margin-top:8px">バッジ ${n} / ${b.length}　※「つづけた週」は、予定の6割以上できた週が続いた数です。</p>
+<h2 style="margin-top:18px">記録カード</h2>
+<img id="cardimg" class="cardimg" alt="今週の記録カード" width="1080" height="1080">
+<button class="btn" data-act="shareCard" type="button">友達に送る</button>
+<p class="muted" style="margin-top:8px">送るのは、この画像だけです。名前や、痛みの記録は入っていません。</p>
+${ui.msg?`<p class="msgline" role="status">${h(ui.msg)}</p>`:''}`}
+
+async function makeCard(){
+  const st=myStats(),b=earnedBadges(st.sm);
+  // フォントの読みこみを待つ(ただし、ネットがつながらなくても、1秒で先に進む)
+  try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1000))])}catch(e){}
+  const c=document.createElement('canvas');c.width=1080;c.height=1080;
+  const g=c.getContext('2d');
+  const F='"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif';
+  g.fillStyle='#13322B';g.fillRect(0,0,1080,1080);
+  g.textBaseline='alphabetic';
+  g.font='900 56px '+F;
+  let x=80;
+  [['First','#FFFFFF'],['Step','#FF7A3D'],['4','#FFFFFF']].forEach(([t,col])=>{g.fillStyle=col;g.fillText(t,x,130);x+=g.measureText(t).width});
+  g.fillStyle='#B9CFC5';g.font='500 34px '+F;g.fillText('最初の4週間を、けがなく続ける',80,192);
+  g.fillStyle='#FFFFFF';g.font='900 230px '+F;g.fillText('第'+st.week+'週',80,470);
+  g.font='900 104px '+F;g.fillText('今週 '+st.done+' / '+st.planned+' 回',80,630);
+  g.fillStyle='#B9CFC5';g.font='700 52px '+F;g.fillText('つづけた週 '+st.streak+'　合計 '+st.total+'回',80,730);
+  b.forEach((bd,i)=>{
+    const cx=140+i*160,cy=870;
+    g.beginPath();g.arc(cx,cy,60,0,Math.PI*2);
+    if(bd.earned){g.fillStyle='#E5571F';g.fill();g.fillStyle='#FFFFFF';g.font='900 56px '+F;g.textAlign='center';g.fillText('★',cx,cy+20);}
+    else{g.strokeStyle='#4B6B60';g.lineWidth=6;g.stroke();}
+    g.textAlign='left';
+  });
+  g.fillStyle='#B9CFC5';g.font='500 34px '+F;g.fillText('#FirstStep4',80,1010);
+  return new Promise(res=>c.toBlob(res,'image/png'));
+}
+function paintCard(){
+  const img=document.getElementById('cardimg');if(!img) return;
+  if(ui.cardUrl){img.src=ui.cardUrl;return}
+  makeCard().then(bl=>{if(!bl) return;ui.cardUrl=URL.createObjectURL(bl);const i2=document.getElementById('cardimg');if(i2) i2.src=ui.cardUrl}).catch(e=>{console.error('card',e)});
+}
+async function shareCard(){
+  const st=myStats();
+  const text='FirstStep4 第'+st.week+'週 '+st.done+'/'+st.planned+'回できた。つづけた週 '+st.streak+' #FirstStep4';
+  ui.msg='';
+  try{
+    const blob=await makeCard();
+    const file=new File([blob],'firststep4.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:text})}
+    else if(navigator.share){await navigator.share({text:text});ui.msg='文章だけ送りました。画像は、上のカードを長押しして保存できます。'}
+    else{
+      const u=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=u;a.download='firststep4.png';document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(u),3000);
+      ui.msg='画像を保存しました。LINEなどで送ってください。';
+    }
+  }catch(e){ if(!e||e.name!=='AbortError') ui.msg='送れませんでした。上のカードを長押しして、画像を保存してください。' }
+  render(true);
+}
+
+// ---- グループ ----
+const CODE_ALPHA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function newCode(){const a=new Uint32Array(8);crypto.getRandomValues(a);return Array.from(a,v=>CODE_ALPHA[v%CODE_ALPHA.length]).join('')}
+function cleanNick(v){return String(v||'').replace(/[\s　]+/g,' ').trim().slice(0,10)}
+function cleanCode(v){return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8)}
+
+function syncGroup(){
+  if(!S||!S.group||!Social.ready) return Promise.resolve();
+  return Social.push(S.group.code,S.nick||'ななし',shareStats()).catch(()=>{});
+}
+async function refreshGroup(){
+  if(!S||!S.group||!Social.ready) return;
+  try{ui.gdata=await Social.fetch(S.group.code);ui.gerr=false}catch(e){ui.gerr=true}
+  if(ui.sub==='group') render(true);
+}
+async function groupEnter(create){
+  const nick=cleanNick(ui.nickIn);
+  ui.msg='';
+  if(!nick){ui.msg='ニックネームを入れてください。';render(true);return}
+  ui.busy=true;render(true);
+  try{
+    await Social.init();
+    let code;
+    if(create){code=newCode()}
+    else{
+      code=cleanCode(ui.codeIn);
+      if(code.length!==8){ui.msg='合言葉は、8文字です。';return}
+      const g=await Social.fetch(code);
+      if(!g.members.length){ui.msg='その合言葉のグループは、見つかりませんでした。';return}
+      if(g.members.length>=MAX_MEMBERS){ui.msg='このグループは、いっぱいです。';return}
+    }
+    await Social.push(code,nick,shareStats());
+    S.nick=nick;S.group={code:code};save();
+    ui.gdata=null;
+    await refreshGroup();
+  }catch(e){ui.msg='つながりませんでした。電波を確認して、もう一度ためしてください。'}
+  finally{ui.busy=false;render(true)}
+}
+async function sendStamp(toUid,kind){
+  if(!KINDS[kind]) return;
+  try{await Social.stamp(S.group.code,toUid,kind,S.nick||'ななし');ui.msg='スタンプを送りました。'}
+  catch(e){ui.msg='送れませんでした。きょうはもう同じスタンプを送っているかもしれません。'}
+  await refreshGroup();
+  render(true);
+}
+async function leaveGroup(){
+  if(!ui.confirmLeave){ui.confirmLeave=true;render(true);return}
+  ui.busy=true;ui.msg='';render(true);
+  try{await Social.leave(S.group.code);ui.msg='グループから出ました。'}
+  catch(e){ui.msg='グループから出ました。(通信できなかったので、相手の画面には少し残るかもしれません)'}
+  S.group=null;ui.gdata=null;ui.confirmLeave=false;ui.busy=false;save();render(true);
+}
+function copyCode(){
+  const code=S.group.code;
+  const done=()=>{ui.msg='合言葉をコピーしました。';render(true)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).then(done).catch(()=>{ui.msg='コピーできませんでした。合言葉を見て、友達に伝えてください。';render(true)})}
+  else{ui.msg='コピーできませんでした。合言葉を見て、友達に伝えてください。';render(true)}
+}
+
+function vGroup(){
+  const back='<button class="iconbtn" data-act="closeSub" type="button">‹ もどる</button>';
+  if(!Social.ready) return back+`<h2 style="margin-top:12px">なかま</h2>
+<div class="card"><p>友達と記録を見せ合う機能は、いま準備中です。</p><p class="muted" style="margin:0">準備ができると、ここから合言葉でグループに入れます。</p></div>`;
+  const msg=ui.msg?`<p class="msgline" role="status">${h(ui.msg)}</p>`:'';
+  if(!S.group) return back+`<h2 style="margin-top:12px">なかま</h2>
+<div class="card"><h2>見せ合うのは、これだけ</h2><p class="muted" style="margin:0">ニックネーム、今週の達成回数、つづけた週数、もらったスタンプ。痛み・きつさ・点数・メニューは、見せません。本名は使わないでください。</p></div>
+<div class="label">ニックネーム(10文字まで)</div>
+<input class="txt" data-bind="nickIn" maxlength="10" value="${h(ui.nickIn)}" autocomplete="off" aria-label="ニックネーム">
+<button class="btn" data-act="groupCreate" ${ui.busy?'disabled':''} type="button">新しいグループをつくる</button>
+<div class="label" style="margin-top:22px">または、友達の合言葉で入る</div>
+<input class="txt" data-bind="codeIn" maxlength="8" value="${h(ui.codeIn)}" placeholder="8文字の合言葉" autocomplete="off" autocapitalize="characters" aria-label="合言葉">
+<button class="btn sub" data-act="groupJoin" ${ui.busy?'disabled':''} type="button">入る</button>${msg}`;
+  const g=ui.gdata,me=g?g.me:null;
+  const list=g?g.members.slice().sort((a,b)=>(a.uid===me?-1:(b.uid===me?1:0))||String(a.nick).localeCompare(String(b.nick),'ja')):[];
+  const cnt=(uid,k)=>g.stamps.filter(x=>x.toUid===uid&&x.kind===k).length;
+  const rows=list.map(m=>{
+    const mine=m.uid===me,got=Object.keys(KINDS).map(k=>[k,cnt(m.uid,k)]).filter(x=>x[1]>0);
+    return `<div class="mem ${mine?'me':''}"><div class="top"><b>${h(m.nick)}${mine?'(あなた)':''}</b><span class="muted">第${m.week}週 ${m.done}/${m.planned}回</span></div>
+<div class="muted">つづけた週 ${m.streak}　合計 ${m.total}回${got.length?'　'+got.map(x=>KINDS[x[0]][0]+x[1]).join(' '):''}</div>
+${mine?'':`<div class="stamps">${Object.keys(KINDS).map(k=>`<button class="stampbtn" data-act="stamp" data-to="${h(m.uid)}" data-kind="${k}" aria-label="${h(m.nick)}さんに${KINDS[k][1]}を送る" type="button">${KINDS[k][0]} ${KINDS[k][1]}</button>`).join('')}</div>`}</div>`}).join('');
+  return back+`<h2 style="margin-top:12px">なかま</h2>
+<div class="card"><span class="muted">合言葉(友達に教えてください)</span><div class="code" aria-label="合言葉">${h(S.group.code)}</div>
+<button class="btn sub" data-act="copyCode" type="button">合言葉をコピー</button>
+<p class="muted" style="margin:10px 0 0">この8文字を知っている人は、だれでも入れます。知らない人には教えないでください。</p></div>
+<h2>メンバー ${g?list.length:'…'} / ${MAX_MEMBERS}人</h2>
+${g?rows:'<p class="muted">読みこみ中です…</p>'}
+${ui.gerr?'<p class="msgline" role="status">更新できませんでした。電波を確認してください。</p>':''}
+<p class="muted">順位はつけません。人と比べず、自分のペースで続けましょう。</p>
+<button class="btn sub" data-act="groupRefresh" ${ui.busy?'disabled':''} type="button">更新する</button>
+<button class="btn ${ui.confirmLeave?'':'sub'}" data-act="groupLeave" ${ui.busy?'disabled':''} type="button">${ui.confirmLeave?'本当に出る(もう一度押す)':'グループから出る'}</button>${msg}`;
+}
+setInterval(()=>{if(ui.sub==='group'&&S&&S.group&&!ui.busy&&Social.ready) refreshGroup()},30000);
 
 function newWeek(n,level,factor,lighten){
   const sessions=buildWeek(level,factor,S.days).map(s=>({day:s.day,menu:s.menu,minutes:s.minutes,done:null,rpe:null,pain:null}));
@@ -410,25 +687,37 @@ document.addEventListener('click',e=>{
     case 'done': ui.rec.done=v==='1'; if(!ui.rec.done) ui.rec.rpe=null; break;
     case 'rpe': ui.rec.rpe=Number(v);break;
     case 'pain': ui.rec.pain=v||null;break;
-    case 'saveRec': {const s=wk().sessions[ui.rec.i];s.done=ui.rec.done;s.rpe=ui.rec.done?ui.rec.rpe:null;s.pain=ui.rec.pain;ui.rec=null;save();break}
+    case 'saveRec': {const s=wk().sessions[ui.rec.i];s.done=ui.rec.done;s.rpe=ui.rec.done?ui.rec.rpe:null;s.pain=ui.rec.pain;ui.rec=null;save();syncGroup();break}
     case 'review': {
       const w=wk();
       const recs=w.sessions.map(s=>({planned:true,done:s.done,rpe:s.rpe,pain:s.pain}));
       const r=judgeWeek(recs,{level:w.level,volumeFactor:w.factor},w.n);
       w.review={action:r.action,reason:r.reason,achievement:r.achievement,avgRpe:r.avgRpe,lightenParts:r.lightenParts||null,next:r.next};
-      save();break}
-    case 'nextWeek': {const w=wk(),nx=w.review.next;S.weeks.push(newWeek(w.n+1,nx.level,nx.volumeFactor,w.review.lightenParts||[]));S.cur+=1;save();break}
+      save();syncGroup();break}
+    case 'nextWeek': {const w=wk(),nx=w.review.next;S.weeks.push(newWeek(w.n+1,nx.level,nx.volumeFactor,w.review.lightenParts||[]));S.cur+=1;save();syncGroup();break}
     case 'goStop': S.status='referred';save();break;
-    case 'finish': S.status='finished';save();break;
+    case 'finish': S.status='finished';save();syncGroup();break;
     case 'about': ui.about=true;ui.confirmReset=false;break;
     case 'closeAbout': ui.about=false;ui.confirmReset=false;break;
+    case 'openBadges': ui.sub='badges';ui.msg='';if(ui.cardUrl){try{URL.revokeObjectURL(ui.cardUrl)}catch(err){}}ui.cardUrl=null;break;
+    case 'openGroup': ui.sub='group';ui.msg='';ui.confirmLeave=false;if(S.group&&Social.ready){syncGroup().then(refreshGroup)}break;
+    case 'closeSub': ui.sub=null;ui.msg='';ui.confirmLeave=false;break;
+    case 'shareCard': shareCard();return;
+    case 'groupCreate': groupEnter(true);return;
+    case 'groupJoin': groupEnter(false);return;
+    case 'groupRefresh': ui.msg='';refreshGroup();return;
+    case 'stamp': ui.msg='';sendStamp(b.dataset.to,b.dataset.kind);return;
+    case 'copyCode': copyCode();return;
+    case 'groupLeave': leaveGroup();return;
     case 'reset':
       if(!ui.confirmReset){ui.confirmReset=true;break}
+      if(S&&S.group&&Social.ready){Social.leave(S.group.code).catch(()=>{})}
       wipe();
-      S=null;ui.about=false;ui.screen=null;ui.rec=null;ui.confirmReset=false;break;
+      S=null;ui.about=false;ui.screen=null;ui.rec=null;ui.confirmReset=false;ui.sub=null;ui.gdata=null;break;
   }
   render();
 });
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.bind){ui[t.dataset.bind]=t.value}});
 if(NP&&!S){
   // 起動時、ブラウザ側の保存が空でも、Preferencesに残っていれば復元する
   NP.get({key:KEY}).then(r=>{try{if(r&&r.value){S=JSON.parse(r.value);localStorage.setItem(KEY,r.value)}}catch(e){} render()}).catch(()=>render());
