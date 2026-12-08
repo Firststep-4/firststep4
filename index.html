@@ -283,17 +283,17 @@ const MENU={
 // ブラウザの保存領域は、端末の空きが少ないときなどに消されることがあるため。
 const NP=(function(){try{const c=window.Capacitor;return(c&&c.isNativePlatform&&c.isNativePlatform()&&c.Plugins&&c.Plugins.Preferences)||null}catch(e){return null}})();
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
-function save(){const v=JSON.stringify(S);try{localStorage.setItem(KEY,v)}catch(e){} if(NP){try{NP.set({key:KEY,value:v})}catch(e){}}}
+function save(){const v=JSON.stringify(S);try{localStorage.setItem(KEY,v)}catch(e){} if(NP){try{NP.set({key:KEY,value:v})}catch(e){}} scheduleCloud()}
 function wipe(){try{localStorage.removeItem(KEY)}catch(e){} if(NP){try{NP.remove({key:KEY})}catch(e){}}}
 let S=load();
-const ui={screen:null,q:0,ans:{},days:[1,3,5],warn:null,rec:null,confirmReset:false,about:false,sub:null,nickIn:'',codeIn:'',busy:false,msg:'',gdata:null,gerr:false,confirmLeave:false,cardUrl:null};
+const ui={screen:null,q:0,ans:{},days:[1,3,5],warn:null,rec:null,confirmReset:false,about:false,sub:null,acctMode:'register',emailIn:'',pwIn:'',conflict:null,lastSaved:null,cloudErr:false,acctLost:false,confirmDel:false,recNote:'',nickIn:'',codeIn:'',busy:false,msg:'',gdata:null,gerr:false,confirmLeave:false,cardUrl:null};
 const $=document.getElementById('app');
 const h=(s)=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const wk=()=>S.weeks[S.cur];
 
 function screen(){
   if(ui.about) return 'about';
-  if(ui.sub&&S) return ui.sub;
+  if(ui.sub&&(S||ui.sub==='account')) return ui.sub;
   if(ui.screen) return ui.screen;
   if(!S) return 'welcome';
   if(S.status==='referred') return 'stop';
@@ -309,9 +309,10 @@ function vWelcome(){return `
 <h1>最初の4週間を、<br>けがなく続ける。</h1>
 <p style="margin:0">5つの質問に答えると、いまの自分に合ったメニューを4週間分つくります。毎回「きつさ」と「痛み」を記録すると、来週の量を自動で決め直します。</p></div>
 <div class="card"><h2>はじめる前に</h2>
-<p class="muted">記録はこの端末にだけ保存されます。名前やメールアドレスは聞きません。友達グループに入ったときだけ、ニックネームと達成回数を見せ合います。</p>
+<p class="muted">記録はこの端末に保存されます。ログイン(任意)をすると、クラウドにも保存できて、機種変更でも記録を戻せます。友達グループは、登録した人だけが使えて、ニックネームと達成回数だけを見せ合います。</p>
 <p class="muted" style="margin:0">所要時間は約1分です。</p></div>
-<button class="btn" data-act="begin" type="button">はじめる</button>`}
+<button class="btn" data-act="begin" type="button">はじめる</button>
+${Social.ready?'<button class="btn sub" data-act="openAccount" type="button">すでに記録がある人は、ログイン</button>':''}`}
 
 function vQ(){
   const total=6, i=ui.q;
@@ -352,7 +353,7 @@ ${r.group==='それ以外'&&scoreToLevel(r.total)>3&&!r.cap?'<p class="muted" st
 function weekStat(w){const done=w.sessions.filter(s=>s.done!==null).length;return {done,total:w.sessions.length}}
 function sessLabel(s){
   if(s.done===null) return ['','まだ記録していません'];
-  const p=s.pain?`・${s.pain}が痛い`:'';
+  const p=s.pain?`・${s.pain==='その他'&&s.painNote?'その他('+s.painNote+')':s.pain}が痛い`:'';
   if(s.done) return [s.pain?'pain':'done',`やった・きつさ${s.rpe}${p}`];
   return [s.pain?'pain':'skip',`できなかった${p}`];
 }
@@ -388,6 +389,9 @@ ${r.done===true?`<div class="label">きつさ(1〜5)</div>
 <div class="label">痛みはありましたか？</div>
 <div class="chips"><button class="chip" data-act="pain" data-v="" aria-pressed="${r.pain===null}" type="button">なし</button>
 ${PARTS.map(p=>`<button class="chip" data-act="pain" data-v="${p}" aria-pressed="${r.pain===p}" type="button">${p}</button>`).join('')}</div>
+${r.pain==='その他'?`<div class="label">どこが痛みましたか？(自由に書けます)</div>
+<input class="txt" data-bind="recNote" maxlength="30" value="${h(ui.recNote||'')}" placeholder="例: 手首、背中、ふくらはぎ" autocomplete="off" aria-label="痛い場所">
+<p class="muted">ここに書いた内容は、この端末の中だけに残ります。友達には見えません。</p>`:''}
 <button class="btn" data-act="saveRec" ${(r.done===null||(r.done&&!r.rpe))?'disabled':''} type="button">記録する</button>`}
 
 const ACT={up:['up','来週は少し増やします'],hold:['','来週も同じ量です'],down:['down','来週は一段階らくにします'],refer:['refer','運動をお休みして、相談してください']};
@@ -424,15 +428,16 @@ ${navBtns()}
 function vAbout(){return `
 <button class="iconbtn" data-act="closeAbout" type="button">‹ もどる</button>
 <h2 style="margin-top:12px">設定とデータ</h2>
-<div class="card"><p>記録はこの端末にだけ保存されます。友達グループに入った場合だけ、ニックネーム・今週の達成回数・つづけた週数・もらったスタンプが、グループの人に見える形で保存されます。痛み、きつさ、点数、メニューは送りません。</p>
+<div class="card"><p>記録はこの端末に保存されます。ログイン(任意)をした場合は、記録(メニュー、やった・できなかった、きつさ、痛みの場所)とニックネームが、あなたのアカウントだけが読める形でクラウドにも保存されます。友達グループ(登録した人だけ)に入った場合は、ニックネーム・今週の達成回数・つづけた週数・もらったスタンプが、グループの人に見える形で保存されます。痛み、きつさ、点数、メニューは送りません。</p>
 <p class="muted" style="margin:0">判定のルールは、痛み → 達成率・きつさ の順に確認し、痛みが同じ場所で週2回以上なら受診を勧めます。数字は仮の値です。</p></div>
-<button class="btn ${ui.confirmReset?'':'sub'}" data-act="reset" type="button">${ui.confirmReset?'本当に消す(もう一度押す)':'記録をすべて消す'}</button>`}
+<button class="btn ${ui.confirmReset?'':'sub'}" data-act="reset" type="button">${ui.confirmReset?'本当に消す(もう一度押す)':'記録をすべて消す'}</button>
+${S&&S.acct?'<p class="muted" style="margin-top:8px">ログイン中のクラウドの記録は、これでは消えません。アカウント画面から削除できます。</p>':''}`}
 
 function render(keep){
   const sc=screen();
-  const map={welcome:vWelcome,q:vQ,consult:vConsult,result:vResult,home:vHome,record:vRecord,review:vReview,stop:vStop,finished:vFinished,about:vAbout,badges:vBadges,group:vGroup};
+  const map={welcome:vWelcome,q:vQ,consult:vConsult,result:vResult,home:vHome,record:vRecord,review:vReview,stop:vStop,finished:vFinished,about:vAbout,badges:vBadges,group:vGroup,account:vAccount};
   $.innerHTML=map[sc]();
-  document.getElementById('aboutBtn').hidden=!S||sc==='about'||sc==='badges'||sc==='group';
+  document.getElementById('aboutBtn').hidden=!S||sc==='about'||sc==='badges'||sc==='group'||sc==='account';
   if(!keep) window.scrollTo(0,0);
   if(sc==='badges') paintCard();
 }
@@ -459,11 +464,11 @@ function makeFirebaseSocial(cfg){
     return M;
   }
   async function init(){
-    if(uid) return uid;
     const m=await load();
     await m.auth.authStateReady();
-    if(!m.auth.currentUser) await m.AU.signInAnonymously(m.auth);
-    uid=m.auth.currentUser.uid;
+    const u=m.auth.currentUser;
+    if(!u||u.isAnonymous){const e=new Error('not-logged-in');e.code='app/not-logged-in';throw e}   // ログインしていなければ、何もしない
+    uid=u.uid;
     return uid;
   }
   return {
@@ -488,6 +493,42 @@ function makeFirebaseSocial(cfg){
     async leave(code){
       const id=await init(),m=await load();
       await m.FS.deleteDoc(m.FS.doc(db,'rooms',code,'members',id));
+    },
+    // ---- アカウント(メール+パスワード)とクラウド保存 ----
+    async peek(){ // 保存されたログインがあるかだけ調べる
+      const m=await load();await m.auth.authStateReady();
+      const u=m.auth.currentUser;
+      if(u&&!u.isAnonymous){uid=u.uid;return {email:u.email}}
+      return null;
+    },
+    async register(email,pw){ // メールとパスワードで、新しいアカウントをつくる
+      const m=await load();await m.auth.authStateReady();
+      await m.AU.createUserWithEmailAndPassword(m.auth,email,pw);
+      uid=m.auth.currentUser.uid;
+      await m.auth.currentUser.getIdToken(true);
+    },
+    async login(email,pw){
+      const m=await load();await m.auth.authStateReady();
+      await m.AU.signInWithEmailAndPassword(m.auth,email,pw);
+      uid=m.auth.currentUser.uid;
+      await m.auth.currentUser.getIdToken(true);
+    },
+    async logout(){const m=await load();await m.AU.signOut(m.auth);uid=null},
+    async resetPassword(email){const m=await load();await m.AU.sendPasswordResetEmail(m.auth,email)},
+    async saveCloud(json){
+      const id=await init(),m=await load();
+      await m.FS.setDoc(m.FS.doc(db,'users',id),{state:json,ts:m.FS.serverTimestamp()});
+    },
+    async loadCloud(){
+      const id=await init(),m=await load();
+      const d=await m.FS.getDoc(m.FS.doc(db,'users',id));
+      return d.exists()?{state:d.data().state}:null;
+    },
+    async deleteAccount(){
+      const id=await init(),m=await load();
+      await m.FS.deleteDoc(m.FS.doc(db,'users',id));
+      await m.AU.deleteUser(m.auth.currentUser);
+      uid=null;
     }
   };
 }
@@ -500,7 +541,7 @@ function myStats(){
   const w=wk(),sm=summarize(S.weeks,S.status==='finished');
   return {week:w.n,done:w.sessions.filter(x=>x.done===true).length,planned:w.sessions.length,streak:sm.streak,total:sm.totalDone,sm};
 }
-function navBtns(){return '<div class="two"><button class="btn sub" data-act="openBadges" type="button">バッジと記録カード</button><button class="btn sub" data-act="openGroup" type="button">なかま</button></div>'}
+function navBtns(){return '<div class="two"><button class="btn sub" data-act="openBadges" type="button">バッジと記録カード</button><button class="btn sub" data-act="openGroup" type="button">なかま</button></div>'+(Social.ready?'<button class="btn sub" data-act="openAccount" type="button" style="margin-top:10px">'+(S&&S.acct?'アカウント(クラウドに保存中)':'記録をクラウドに保存(ログイン)')+'</button>':'')}
 
 function vBadges(){
   const st=myStats(),b=earnedBadges(st.sm),n=b.filter(x=>x.earned).length;
@@ -572,17 +613,18 @@ function cleanNick(v){return String(v||'').replace(/[\s　]+/g,' ').trim().slice
 function cleanCode(v){return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8)}
 
 function syncGroup(){
-  if(!S||!S.group||!Social.ready) return Promise.resolve();
+  if(!S||!S.group||!S.acct||!Social.ready) return Promise.resolve();
   return Social.push(S.group.code,S.nick||'ななし',shareStats()).catch(()=>{});
 }
 async function refreshGroup(){
-  if(!S||!S.group||!Social.ready) return;
+  if(!S||!S.group||!S.acct||!Social.ready) return;
   try{ui.gdata=await Social.fetch(S.group.code);ui.gerr=false}catch(e){ui.gerr=true}
   if(ui.sub==='group') render(true);
 }
 async function groupEnter(create){
   const nick=cleanNick(ui.nickIn);
   ui.msg='';
+  if(!S.acct){ui.msg='グループに入るには、先にアカウント登録(ログイン)が必要です。';render(true);return}
   if(!nick){ui.msg='ニックネームを入れてください。';render(true);return}
   ui.busy=true;render(true);
   try{
@@ -600,7 +642,7 @@ async function groupEnter(create){
     S.nick=nick;S.group={code:code};save();
     ui.gdata=null;
     await refreshGroup();
-  }catch(e){ui.msg='つながりませんでした。電波を確認して、もう一度ためしてください。'}
+  }catch(e){ui.msg=(e&&e.code==='app/not-logged-in')?errMsg(e):'つながりませんでした。電波を確認して、もう一度ためしてください。'}
   finally{ui.busy=false;render(true)}
 }
 async function sendStamp(toUid,kind){
@@ -629,6 +671,9 @@ function vGroup(){
   if(!Social.ready) return back+`<h2 style="margin-top:12px">なかま</h2>
 <div class="card"><p>友達と記録を見せ合う機能は、いま準備中です。</p><p class="muted" style="margin:0">準備ができると、ここから合言葉でグループに入れます。</p></div>`;
   const msg=ui.msg?`<p class="msgline" role="status">${h(ui.msg)}</p>`:'';
+  if(!S.acct) return back+`<h2 style="margin-top:12px">なかま</h2>
+<div class="card"><h2>グループには、登録が必要です</h2><p>友達グループは、アカウント登録(メールアドレスとパスワード)をした人だけが使えます。登録すると、記録のクラウド保存もできます。</p><p class="muted" style="margin:0">メールアドレスは、ログインの確認だけに使います。グループの人には、見えません。</p></div>
+<button class="btn" data-act="goRegister" type="button">登録する・ログインする</button>`;
   if(!S.group) return back+`<h2 style="margin-top:12px">なかま</h2>
 <div class="card"><h2>見せ合うのは、これだけ</h2><p class="muted" style="margin:0">ニックネーム、今週の達成回数、つづけた週数、もらったスタンプ。痛み・きつさ・点数・メニューは、見せません。本名は使わないでください。</p></div>
 <div class="label">ニックネーム(10文字まで)</div>
@@ -658,6 +703,150 @@ ${ui.gerr?'<p class="msgline" role="status">更新できませんでした。電
 }
 setInterval(()=>{if(ui.sub==='group'&&S&&S.group&&!ui.busy&&Social.ready) refreshGroup()},30000);
 
+
+// ---------- アカウント(ログイン)とクラウド保存 ----------
+function errMsg(e){
+  const c=(e&&e.code)||'';
+  if(c==='auth/email-already-in-use'||c==='auth/credential-already-in-use') return 'このメールアドレスは、すでに登録されています。「ログイン」を使ってください。';
+  if(c==='auth/invalid-email') return 'メールアドレスの形が正しくありません。';
+  if(c==='auth/weak-password') return 'パスワードは、6文字以上にしてください。';
+  if(c==='auth/invalid-credential'||c==='auth/wrong-password'||c==='auth/user-not-found'||c==='auth/invalid-login-credentials') return 'メールアドレスか、パスワードが違います。';
+  if(c==='auth/too-many-requests') return '何回も失敗したので、しばらく待ってから、もう一度ためしてください。';
+  if(c==='auth/network-request-failed') return 'つながりませんでした。電波を確認してください。';
+  if(c==='auth/operation-not-allowed') return 'メールでのログインが、まだ使えない設定です。(Firebaseの「メール/パスワード」をオンにしてください)';
+  if(c==='auth/requires-recent-login') return '安全のため、いったんログアウトして、ログインしなおしてから、もう一度ためしてください。';
+  if(c==='app/not-logged-in') return 'ログインが切れています。「記録をクラウドに保存(ログイン)」から、ログインしなおしてください。';
+  if(c==='permission-denied') return '保存が許可されませんでした。ログインしなおしてください。';
+  return 'うまくいきませんでした。もう一度ためしてください。';
+}
+function parseState(str){
+  try{const st=JSON.parse(str);
+    if(st&&st.v===1&&Array.isArray(st.weeks)&&st.weeks.length&&typeof st.cur==='number'&&st.weeks[st.cur]&&['active','referred','finished'].indexOf(st.status)>=0) return st;
+  }catch(e){}
+  return null;
+}
+function brief(st){return '第'+st.weeks.length+'週まで・合計'+summarize(st.weeks,false).totalDone+'回'}
+function stateForCloud(){const c=Object.assign({},S);delete c.acct;return JSON.stringify(c)}
+let cloudTimer=null;
+function scheduleCloud(){
+  if(!Social.ready||!S||!S.acct) return;
+  clearTimeout(cloudTimer);
+  cloudTimer=setTimeout(pushCloud,1500);
+}
+async function pushCloud(){
+  if(!Social.ready||!S||!S.acct) return false;
+  try{await Social.saveCloud(stateForCloud());ui.lastSaved=new Date();ui.cloudErr=false;return true}
+  catch(e){ui.cloudErr=true;return false}
+  finally{if(ui.sub==='account') render(true)}
+}
+function adoptCloud(st,email){
+  S=st;S.acct={email:email};
+  ui.sub=null;ui.screen=null;ui.conflict=null;ui.msg='';ui.rec=null;ui.gdata=null;
+  save();render();syncGroup();
+}
+async function acctSubmit(){
+  const email=String(ui.emailIn||'').trim(),pw=String(ui.pwIn||'');
+  ui.msg='';
+  if(!email||!pw){ui.msg='メールアドレスと、パスワードを入れてください。';render(true);return}
+  ui.busy=true;render(true);
+  try{
+    if(ui.acctMode==='register'&&S){
+      await Social.register(email,pw);
+      S.acct={email:email};save();
+      const ok=await pushCloud();
+      await syncGroup();
+      ui.pwIn='';ui.acctLost=false;
+      ui.msg=ok?'登録しました。記録をクラウドに保存しました。':'登録しました。ただ、保存はまだです。電波を確認して「いますぐ保存」を押してください。';
+    }else{
+      if(S&&S.group){try{await Social.leave(S.group.code)}catch(e){}}   // 古いIDのメンバー登録を消す
+      await Social.login(email,pw);
+      const cloud=await Social.loadCloud();
+      ui.pwIn='';ui.acctLost=false;
+      if(cloud&&cloud.state){
+        const st=parseState(cloud.state);
+        if(!st){ui.msg='保存された記録を、読みこめませんでした。'}
+        else if(!S){adoptCloud(st,email);return}
+        else{ui.conflict={st:st,email:email}}
+      }else if(S){
+        S.acct={email:email};save();
+        const ok=await pushCloud();await syncGroup();
+        ui.msg=ok?'ログインしました。この端末の記録を、クラウドに保存しました。':'ログインしました。ただ、保存はまだです。「いますぐ保存」を押してください。';
+      }else{
+        ui.msg='ログインしました。このアカウントには、保存された記録がありません。';
+      }
+    }
+  }catch(e){ui.msg=errMsg(e)}
+  finally{ui.busy=false;render(true)}
+}
+async function acctReset(){
+  const email=String(ui.emailIn||'').trim();
+  if(!email){ui.msg='メールアドレスを入れてください。';render(true);return}
+  ui.busy=true;ui.msg='';render(true);
+  try{await Social.resetPassword(email);ui.msg='パスワードを変えるメールを送りました。迷惑メールのフォルダも見てください。'}
+  catch(e){ui.msg=errMsg(e)}
+  ui.busy=false;render(true);
+}
+async function acctLogout(){
+  ui.busy=true;ui.msg='';render(true);
+  try{
+    await pushCloud();
+    if(S.group){try{await Social.leave(S.group.code)}catch(e){}}
+    await Social.logout();
+    const hadGroup=!!S.group;
+    S.acct=null;S.group=null;ui.gdata=null;save();
+    ui.msg='ログアウトしました。'+(hadGroup?'グループからも出ました。(同じアカウントでログインすれば、また入れます)':'')+'この端末の記録は、そのまま残っています。';
+  }catch(e){ui.msg=errMsg(e)}
+  ui.busy=false;render(true);
+}
+async function acctDelete(){
+  if(!ui.confirmDel){ui.confirmDel=true;render(true);return}
+  ui.busy=true;ui.msg='';render(true);
+  try{
+    if(S.group){try{await Social.leave(S.group.code)}catch(e){}}
+    await Social.deleteAccount();
+    S.acct=null;S.group=null;ui.gdata=null;save();
+    ui.msg='アカウントと、クラウドの記録を削除しました。この端末の記録は、残っています。';
+  }catch(e){ui.msg=errMsg(e)}
+  ui.confirmDel=false;ui.busy=false;render(true);
+}
+async function cloudNow(){
+  ui.busy=true;ui.msg='';render(true);
+  const ok=await pushCloud();
+  ui.msg=ok?'クラウドに保存しました。':'保存できませんでした。電波を確認してください。';
+  ui.busy=false;render(true);
+}
+function fmtTime(d){const z=n=>String(n).padStart(2,'0');return (d.getMonth()+1)+'/'+d.getDate()+' '+z(d.getHours())+':'+z(d.getMinutes())}
+
+function vAccount(){
+  const back='<button class="iconbtn" data-act="closeSub" type="button">‹ もどる</button>';
+  if(!Social.ready) return back+`<h2 style="margin-top:12px">アカウント</h2><div class="card"><p style="margin:0">ログインは、いま準備中です。</p></div>`;
+  const msg=ui.msg?`<p class="msgline" role="status">${h(ui.msg)}</p>`:'';
+  if(ui.conflict) return back+`<h2 style="margin-top:12px">どちらの記録を使いますか？</h2>
+<div class="card"><b>クラウドの記録</b><p class="muted" style="margin:4px 0 0">${h(brief(ui.conflict.st))}</p></div>
+<div class="card"><b>この端末の記録</b><p class="muted" style="margin:4px 0 0">${h(brief(S))}</p></div>
+<button class="btn" data-act="useCloud" type="button">クラウドの記録を使う<br><span style="font-weight:400;font-size:13px">この端末の記録は、置きかわります</span></button>
+<button class="btn sub" data-act="useLocal" type="button">この端末の記録を使う<br><span style="font-weight:400;font-size:13px">クラウドの記録は、置きかわります</span></button>`;
+  if(S&&S.acct) return back+`<h2 style="margin-top:12px">アカウント</h2>
+<div class="card"><span class="muted">ログイン中</span><div><b>${h(S.acct.email)}</b></div>
+<p class="muted" style="margin:8px 0 0">${ui.cloudErr?'クラウドに保存できませんでした。電波を確認して、「いますぐ保存」を押してください。':(ui.lastSaved?'最後に保存: '+fmtTime(ui.lastSaved):'記録をつけると、自動でクラウドに保存されます。')}</p></div>
+<div class="card"><h2>クラウドに保存される内容</h2><p class="muted" style="margin:0">メニューの記録(やった・できなかった、きつさ、痛みの場所)、ニックネーム、グループの合言葉。あなたのアカウントだけが読めます。</p></div>
+<button class="btn" data-act="cloudNow" ${ui.busy?'disabled':''} type="button">いますぐ保存</button>
+<button class="btn sub" data-act="acctLogout" ${ui.busy?'disabled':''} type="button">ログアウト</button>
+<button class="btn ${ui.confirmDel?'':'sub'}" data-act="acctDelete" ${ui.busy?'disabled':''} type="button">${ui.confirmDel?'本当に削除する(もう一度押す)':'アカウントと、クラウドの記録を削除'}</button>${msg}`;
+  const reg=ui.acctMode==='register'&&!!S;
+  return back+`<h2 style="margin-top:12px">${S?'記録をクラウドに保存':'ログインして、記録を戻す'}</h2>
+${ui.acctLost?'<p class="msgline" role="status">ログインが切れました。もう一度ログインしてください。</p>':''}
+<div class="card"><p>ログインすると、記録がクラウドに保存されます。機種変更や、ブラウザのデータを消したときも、同じメールアドレスでログインすれば、記録を戻せます。</p>
+<p class="muted" style="margin:0">記録をつけるだけなら、ログインは要りません。友達グループ(なかま)を使うときは、登録が必要です。メールアドレスは、ログインの確認だけに使います。</p></div>
+${S?`<div class="chips"><button class="chip" data-act="acctMode" data-v="register" aria-pressed="${reg}" type="button">新しく登録</button><button class="chip" data-act="acctMode" data-v="login" aria-pressed="${!reg}" type="button">ログイン</button></div>`:''}
+<div class="label">メールアドレス</div>
+<input class="txt" type="email" inputmode="email" data-bind="emailIn" value="${h(ui.emailIn)}" autocomplete="email" autocapitalize="none" aria-label="メールアドレス">
+<div class="label">パスワード(6文字以上)</div>
+<input class="txt" type="password" data-bind="pwIn" value="${h(ui.pwIn)}" autocomplete="${reg?'new-password':'current-password'}" aria-label="パスワード">
+<button class="btn" data-act="acctSubmit" ${ui.busy?'disabled':''} type="button">${reg?'登録して、記録を保存':'ログイン'}</button>
+${reg?'':`<button class="btn sub" data-act="acctReset" ${ui.busy?'disabled':''} type="button">パスワードを忘れた</button>`}${msg}`;
+}
+
 function newWeek(n,level,factor,lighten){
   const sessions=buildWeek(level,factor,S.days).map(s=>({day:s.day,menu:s.menu,minutes:s.minutes,done:null,rpe:null,pain:null}));
   return {n,level,factor,lighten:lighten||[],sessions,review:null};
@@ -682,12 +871,12 @@ document.addEventListener('click',e=>{
       S={v:1,status:'active',days:ui.days.slice(),startLevel:r.startLevel,total:r.total,cur:0,weeks:[]};
       S.weeks.push(newWeek(1,r.startLevel,1.0,[]));
       ui.screen=null;save();break}
-    case 'open': {const i=Number(b.dataset.i),s=wk().sessions[i];ui.rec={i,done:s.done,rpe:s.rpe,pain:s.pain};break}
+    case 'open': {const i=Number(b.dataset.i),s=wk().sessions[i];ui.rec={i,done:s.done,rpe:s.rpe,pain:s.pain};ui.recNote=s.painNote||'';break}
     case 'closeRec': ui.rec=null;break;
     case 'done': ui.rec.done=v==='1'; if(!ui.rec.done) ui.rec.rpe=null; break;
     case 'rpe': ui.rec.rpe=Number(v);break;
     case 'pain': ui.rec.pain=v||null;break;
-    case 'saveRec': {const s=wk().sessions[ui.rec.i];s.done=ui.rec.done;s.rpe=ui.rec.done?ui.rec.rpe:null;s.pain=ui.rec.pain;ui.rec=null;save();syncGroup();break}
+    case 'saveRec': {const s=wk().sessions[ui.rec.i];s.done=ui.rec.done;s.rpe=ui.rec.done?ui.rec.rpe:null;s.pain=ui.rec.pain;s.painNote=(ui.rec.pain==='その他')?(String(ui.recNote||'').replace(/[\s\u3000]+/g,' ').trim().slice(0,30)||null):null;ui.rec=null;ui.recNote='';save();syncGroup();break}
     case 'review': {
       const w=wk();
       const recs=w.sessions.map(s=>({planned:true,done:s.done,rpe:s.rpe,pain:s.pain}));
@@ -701,7 +890,17 @@ document.addEventListener('click',e=>{
     case 'closeAbout': ui.about=false;ui.confirmReset=false;break;
     case 'openBadges': ui.sub='badges';ui.msg='';if(ui.cardUrl){try{URL.revokeObjectURL(ui.cardUrl)}catch(err){}}ui.cardUrl=null;break;
     case 'openGroup': ui.sub='group';ui.msg='';ui.confirmLeave=false;if(S.group&&Social.ready){syncGroup().then(refreshGroup)}break;
-    case 'closeSub': ui.sub=null;ui.msg='';ui.confirmLeave=false;break;
+    case 'closeSub': ui.sub=null;ui.msg='';ui.confirmLeave=false;ui.conflict=null;ui.confirmDel=false;break;
+    case 'openAccount': ui.sub='account';ui.msg='';ui.conflict=null;ui.confirmDel=false;if(!S) ui.acctMode='login';break;
+    case 'acctMode': ui.acctMode=v;ui.msg='';break;
+    case 'goRegister': ui.sub='account';ui.msg='';ui.conflict=null;ui.acctMode='register';break;
+    case 'acctSubmit': acctSubmit();return;
+    case 'acctReset': acctReset();return;
+    case 'acctLogout': acctLogout();return;
+    case 'acctDelete': acctDelete();return;
+    case 'cloudNow': cloudNow();return;
+    case 'useCloud': adoptCloud(ui.conflict.st,ui.conflict.email);return;
+    case 'useLocal': {S.acct={email:ui.conflict.email};ui.conflict=null;save();syncGroup();pushCloud().then(ok=>{ui.msg=ok?'この端末の記録を、クラウドに保存しました。':'保存できませんでした。「いますぐ保存」を押してください。';if(ui.sub==='account')render(true)});break}
     case 'shareCard': shareCard();return;
     case 'groupCreate': groupEnter(true);return;
     case 'groupJoin': groupEnter(false);return;
@@ -711,12 +910,13 @@ document.addEventListener('click',e=>{
     case 'groupLeave': leaveGroup();return;
     case 'reset':
       if(!ui.confirmReset){ui.confirmReset=true;break}
-      if(S&&S.group&&Social.ready){Social.leave(S.group.code).catch(()=>{})}
+      if(Social.ready&&S&&(S.group||S.acct)){const g=S.group?Social.leave(S.group.code).catch(()=>{}):Promise.resolve();if(S.acct){g.then(()=>Social.logout()).catch(()=>{})}}
       wipe();
       S=null;ui.about=false;ui.screen=null;ui.rec=null;ui.confirmReset=false;ui.sub=null;ui.gdata=null;break;
   }
   render();
 });
+if(Social.ready&&S&&S.acct){Social.peek().then(a=>{if(!a){S.acct=null;ui.acctLost=true;save();render(true)}}).catch(()=>{})}
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.bind){ui[t.dataset.bind]=t.value}});
 if(NP&&!S){
   // 起動時、ブラウザ側の保存が空でも、Preferencesに残っていれば復元する
