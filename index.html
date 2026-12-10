@@ -71,6 +71,15 @@ p{margin:0 0 12px}
 .ex li:last-child{border-bottom:0}
 .tag{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 6px;white-space:nowrap}
 .tag.light{color:var(--down);border-color:var(--down)}
+.ex li{flex-wrap:wrap;align-items:center}
+.exbtn{background:none;border:0;color:var(--ink);font:inherit;padding:0;text-align:left;cursor:pointer;display:flex;align-items:center;gap:6px;min-height:36px}
+.exbtn .how{font-size:12px;color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:0 6px;white-space:nowrap}
+.exbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.exguide{flex-basis:100%;margin:6px 0 4px;padding:10px 12px;background:var(--bg);border-radius:10px;font-size:14px;line-height:1.7}
+.exguide ol{margin:0 0 6px;padding-left:22px;list-style:decimal}
+.ex .exguide li{display:list-item;border:0;padding:2px 0}
+.exguide .ng{color:var(--down);margin:0}
+.hdr{display:flex;gap:8px;align-items:center}
 .note{font-size:13px;color:var(--muted);border-top:1px solid var(--line);margin-top:24px;padding-top:12px}
 table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
@@ -97,7 +106,8 @@ input.txt:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 <div class="app">
   <header class="top">
     <span class="mark">First<b>Step</b>4</span>
-    <button class="iconbtn" data-act="about" id="aboutBtn" type="button">設定</button>
+    <span class="hdr"><button class="iconbtn" data-act="theme" id="themeBtn" type="button"></button>
+    <button class="iconbtn" data-act="about" id="aboutBtn" type="button">設定</button></span>
   </header>
   <main id="app" aria-live="polite"></main>
   <p class="note">診断や治療のアドバイスはしません。ここに出る数字は学生が決めた仮の値で、専門家の確認はこれからです。体調に不安があるときは、保護者や先生に相談してください。</p>
@@ -279,6 +289,26 @@ const MENU={
  '上半身':[['膝つき腕立て伏せ','かた'],['タオルロウ','かた'],['バードドッグ','こし']],
  '全身B':[['ヒップリフト','こし'],['スクワット','ひざ'],['腕立て伏せ(壁)','かた']]
 };
+const EXGUIDE={
+ 'スクワット':{how:['足を肩幅に開き、つま先を少し外に向ける','イスに座るつもりで、おしりを後ろに引きながら、ゆっくり下げる','ひざがつま先より大きく前に出ないように。ひざは内側に入れない','息を吐きながら立ち上がる'],ng:'ひざが痛いときは、浅く曲げるか、休んでください。'},
+ '膝つき腕立て伏せ':{how:['ひざを床につき、手は肩より少し外に置く','頭からひざまでが、一直線になるようにする','ひじを曲げて、胸を床に近づけ、押して戻る','こしが反ったり、落ちたりしないように'],ng:'かたが痛いときは、壁に手をついてやるか、休んでください。'},
+ 'プランク':{how:['ひじを肩の真下について、うつぶせになる','頭からかかとまで、一直線にする','おなかに力を入れて、息は止めずに続ける','こしが落ちてきたら、ひざをついてよい'],ng:'こしが痛いときは、すぐにやめてください。'},
+ 'ランジ':{how:['まっすぐ立ち、片足を前に一歩出す','後ろのひざを床に近づけるイメージで、まっすぐ下に下がる','前足のひざが、つま先より大きく前に出ないように','ふらつくときは、壁やイスにつかまってよい'],ng:'ひざが痛いときは、浅くするか、休んでください。'},
+ 'かかと上げ':{how:['壁やイスに軽く手を添えて立つ','ゆっくりかかとを上げて、つま先立ちになる','ゆっくり下ろす。勢いをつけない'],ng:'あしくびが痛いときは、休んでください。'},
+ 'タオルロウ':{how:['タオルを両手でぴんと張って持つ','少し前かがみになり、背すじをのばす','タオルを左右に引っぱったまま、ひじを後ろに引く','かたをすくめず、ゆっくり戻す'],ng:'かたが痛いときは、引く力を弱めるか、休んでください。'},
+ 'バードドッグ':{how:['四つんばいになる。手は肩の下、ひざはこしの下','右手と左足を、ゆっくりまっすぐのばす','こしが反ったり、傾いたりしないように止める','ゆっくり戻して、反対側も同じようにやる'],ng:'こしが痛いときは、手だけ、足だけにするか、休んでください。'},
+ 'ヒップリフト':{how:['あおむけで、ひざを立てる。足はこし幅','おしりを持ち上げて、ひざからかたまでを一直線にする','こしを反らしすぎない。ゆっくり下ろす'],ng:'こしが痛いときは、持ち上げる高さを低くするか、休んでください。'},
+ '腕立て伏せ(壁)':{how:['壁から腕1本ぶん離れて立つ。手はかたの高さ','体を一直線にしたまま、ひじを曲げて壁に近づく','壁を押して、元にもどる'],ng:'かたが痛いときは、壁に近づく深さを浅くするか、休んでください。'}
+};
+const THEME_KEY='firststep4.theme';
+function getTheme(){try{const t=localStorage.getItem(THEME_KEY);return t==='light'||t==='dark'?t:'auto'}catch(e){return 'auto'}}
+function applyTheme(t){
+  const r=document.documentElement;
+  if(t==='auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme',t);
+  try{if(t==='auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY,t)}catch(e){}
+  const b=document.getElementById('themeBtn');
+  if(b){const n={auto:'自動',light:'ライト',dark:'ダーク'}[t];b.textContent='表示: '+n;b.setAttribute('aria-label','表示: '+n+'(押すと切りかえます)')}
+}
 // スマホアプリ(Capacitor)の中では、端末の保存領域(Preferences)にも二重に保存する。
 // ブラウザの保存領域は、端末の空きが少ないときなどに消されることがあるため。
 const NP=(function(){try{const c=window.Capacitor;return(c&&c.isNativePlatform&&c.isNativePlatform()&&c.Plugins&&c.Plugins.Preferences)||null}catch(e){return null}})();
@@ -286,7 +316,7 @@ function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return
 function save(){const v=JSON.stringify(S);try{localStorage.setItem(KEY,v)}catch(e){} if(NP){try{NP.set({key:KEY,value:v})}catch(e){}} scheduleCloud()}
 function wipe(){try{localStorage.removeItem(KEY)}catch(e){} if(NP){try{NP.remove({key:KEY})}catch(e){}}}
 let S=load();
-const ui={screen:null,q:0,ans:{},days:[1,3,5],warn:null,rec:null,confirmReset:false,about:false,sub:null,acctMode:'register',emailIn:'',pwIn:'',conflict:null,lastSaved:null,cloudErr:false,acctLost:false,confirmDel:false,recNote:'',nickIn:'',codeIn:'',busy:false,msg:'',gdata:null,gerr:false,confirmLeave:false,cardUrl:null};
+const ui={exOpen:{},from:null,screen:null,q:0,ans:{},days:[1,3,5],warn:null,rec:null,confirmReset:false,about:false,sub:null,acctMode:'register',emailIn:'',pwIn:'',conflict:null,lastSaved:null,cloudErr:false,acctLost:false,confirmDel:false,recNote:'',nickIn:'',codeIn:'',busy:false,msg:'',gdata:null,gerr:false,confirmLeave:false,cardUrl:null};
 const $=document.getElementById('app');
 const h=(s)=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const wk=()=>S.weeks[S.cur];
@@ -316,7 +346,7 @@ ${Social.ready?'<button class="btn sub" data-act="openAccount" type="button">す
 
 function vQ(){
   const total=6, i=ui.q;
-  if(i===0){return dots(0,total)+`
+  if(i===0){return `<button class="iconbtn" data-act="qExit" type="button">‹ もどる</button>`+dots(0,total)+`
 <h2>最近、胸の痛みやめまいを感じたことはありますか？</h2>
 <p class="muted">運動のあとに、いつもと違う強い痛みや、立っていられないほどのめまいがあった場合も「ある」を選んでください。</p>
 <button class="opt" data-act="warn" data-v="0" aria-pressed="${ui.warn===false}" type="button">ない</button>
@@ -358,7 +388,10 @@ function sessLabel(s){
   return [s.pain?'pain':'skip',`できなかった${p}`];
 }
 function exList(w,menu){const light=w.lighten||[];
-  return '<ul class="ex">'+MENU[menu].map(([n,p])=>`<li><span>${h(n)}</span><span>${light.includes(p)?'<span class="tag light">軽めに</span> ':''}<span class="tag">${h(p)}</span></span></li>`).join('')+'</ul>'}
+  return '<ul class="ex">'+MENU[menu].map(([n,p],i)=>{
+    const g=EXGUIDE[n],open=!!(ui.exOpen&&ui.exOpen[n]);
+    return `<li><button class="exbtn" data-act="exToggle" data-n="${h(n)}" aria-expanded="${open}" type="button"><span>${h(n)}</span>${g?'<span class="how">'+(open?'とじる':'やり方')+'</span>':''}</button><span>${light.includes(p)?'<span class="tag light">軽めに</span> ':''}<span class="tag">${h(p)}</span></span>`+
+    (g&&open?`<div class="exguide"><ol>${g.how.map(x=>'<li>'+h(x)+'</li>').join('')}</ol><p class="ng">${h(g.ng)} 痛みを感じたら、すぐやめて、記録で「痛み」を選んでください。</p><p class="muted" style="margin:6px 0 0;font-size:12px">一般的なやり方の説明です。専門家の確認は、これからです。</p></div>`:'')+'</li>'}).join('')+'</ul>'}
 
 function vHome(){
   const w=wk(),st=weekStat(w),all=st.done===st.total;
@@ -427,11 +460,19 @@ ${navBtns()}
 
 function vAbout(){return `
 <button class="iconbtn" data-act="closeAbout" type="button">‹ もどる</button>
-<h2 style="margin-top:12px">設定とデータ</h2>
+<h2 style="margin-top:12px">設定</h2>
+${Social.ready&&S?`<h2>アカウント</h2>
+<div class="card"><p style="margin:0 0 10px">${S.acct?'ログイン中: <b>'+h(S.acct.email)+'</b>':'ログインしていません。ログインすると、記録がクラウドに保存され、友達グループも使えます。'}</p>
+<button class="btn sub" data-act="openAccount" type="button" style="margin:0">${S.acct?'アカウント(クラウドに保存中)':'記録をクラウドに保存(ログイン)'}</button></div>`:''}
+<h2>表示の色</h2>
+<div class="chips" role="group" aria-label="表示の色">${[['auto','自動'],['light','ライト'],['dark','ダーク']].map(x=>`<button class="chip" data-act="setTheme" data-v="${x[0]}" aria-pressed="${getTheme()===x[0]}" type="button">${x[1]}</button>`).join('')}</div>
+<p class="muted" style="margin-top:-4px">「自動」は、端末の設定にあわせます。</p>
+<h2>保存されるデータ</h2>
 <div class="card"><p>記録はこの端末に保存されます。ログイン(任意)をした場合は、記録(メニュー、やった・できなかった、きつさ、痛みの場所)とニックネームが、あなたのアカウントだけが読める形でクラウドにも保存されます。友達グループ(登録した人だけ)に入った場合は、ニックネーム・今週の達成回数・つづけた週数・もらったスタンプが、グループの人に見える形で保存されます。痛み、きつさ、点数、メニューは送りません。</p>
 <p class="muted" style="margin:0">判定のルールは、痛み → 達成率・きつさ の順に確認し、痛みが同じ場所で週2回以上なら受診を勧めます。数字は仮の値です。</p></div>
+<h2>データを消す</h2>
 <button class="btn ${ui.confirmReset?'':'sub'}" data-act="reset" type="button">${ui.confirmReset?'本当に消す(もう一度押す)':'記録をすべて消す'}</button>
-${S&&S.acct?'<p class="muted" style="margin-top:8px">ログイン中のクラウドの記録は、これでは消えません。アカウント画面から削除できます。</p>':''}`}
+${S&&S.acct?'<p class="muted" style="margin-top:8px">ログイン中のクラウドの記録は、これでは消えません。上の「アカウント」から、アカウントとクラウドの記録を削除できます。</p>':''}`}
 
 function render(keep){
   const sc=screen();
@@ -541,7 +582,7 @@ function myStats(){
   const w=wk(),sm=summarize(S.weeks,S.status==='finished');
   return {week:w.n,done:w.sessions.filter(x=>x.done===true).length,planned:w.sessions.length,streak:sm.streak,total:sm.totalDone,sm};
 }
-function navBtns(){return '<div class="two"><button class="btn sub" data-act="openBadges" type="button">バッジと記録カード</button><button class="btn sub" data-act="openGroup" type="button">なかま</button></div>'+(Social.ready?'<button class="btn sub" data-act="openAccount" type="button" style="margin-top:10px">'+(S&&S.acct?'アカウント(クラウドに保存中)':'記録をクラウドに保存(ログイン)')+'</button>':'')}
+function navBtns(){return '<div class="two"><button class="btn sub" data-act="openBadges" type="button">バッジと記録カード</button><button class="btn sub" data-act="openGroup" type="button">なかま</button></div>'}
 
 function vBadges(){
   const st=myStats(),b=earnedBadges(st.sm),n=b.filter(x=>x.earned).length;
@@ -871,7 +912,7 @@ document.addEventListener('click',e=>{
       S={v:1,status:'active',days:ui.days.slice(),startLevel:r.startLevel,total:r.total,cur:0,weeks:[]};
       S.weeks.push(newWeek(1,r.startLevel,1.0,[]));
       ui.screen=null;save();break}
-    case 'open': {const i=Number(b.dataset.i),s=wk().sessions[i];ui.rec={i,done:s.done,rpe:s.rpe,pain:s.pain};ui.recNote=s.painNote||'';break}
+    case 'open': {ui.exOpen={};const i=Number(b.dataset.i),s=wk().sessions[i];ui.rec={i,done:s.done,rpe:s.rpe,pain:s.pain};ui.recNote=s.painNote||'';break}
     case 'closeRec': ui.rec=null;break;
     case 'done': ui.rec.done=v==='1'; if(!ui.rec.done) ui.rec.rpe=null; break;
     case 'rpe': ui.rec.rpe=Number(v);break;
@@ -887,11 +928,15 @@ document.addEventListener('click',e=>{
     case 'goStop': S.status='referred';save();break;
     case 'finish': S.status='finished';save();syncGroup();break;
     case 'about': ui.about=true;ui.confirmReset=false;break;
+    case 'theme': {const o=['auto','light','dark'];applyTheme(o[(o.indexOf(getTheme())+1)%3]);break}
+    case 'setTheme': applyTheme(v);break;
+    case 'exToggle': {const n=b.dataset.n;ui.exOpen[n]=!ui.exOpen[n];render(true);return}
+    case 'qExit': ui.screen=null;ui.warn=null;ui.q=0;break;
     case 'closeAbout': ui.about=false;ui.confirmReset=false;break;
     case 'openBadges': ui.sub='badges';ui.msg='';if(ui.cardUrl){try{URL.revokeObjectURL(ui.cardUrl)}catch(err){}}ui.cardUrl=null;break;
     case 'openGroup': ui.sub='group';ui.msg='';ui.confirmLeave=false;if(S.group&&Social.ready){syncGroup().then(refreshGroup)}break;
-    case 'closeSub': ui.sub=null;ui.msg='';ui.confirmLeave=false;ui.conflict=null;ui.confirmDel=false;break;
-    case 'openAccount': ui.sub='account';ui.msg='';ui.conflict=null;ui.confirmDel=false;if(!S) ui.acctMode='login';break;
+    case 'closeSub': ui.sub=null;ui.msg='';ui.confirmLeave=false;ui.conflict=null;ui.confirmDel=false;if(ui.from==='about'){ui.about=true}ui.from=null;break;
+    case 'openAccount': ui.from=ui.about?'about':null;ui.about=false;ui.confirmReset=false;ui.sub='account';ui.msg='';ui.conflict=null;ui.confirmDel=false;if(!S) ui.acctMode='login';break;
     case 'acctMode': ui.acctMode=v;ui.msg='';break;
     case 'goRegister': ui.sub='account';ui.msg='';ui.conflict=null;ui.acctMode='register';break;
     case 'acctSubmit': acctSubmit();return;
@@ -918,6 +963,7 @@ document.addEventListener('click',e=>{
 });
 if(Social.ready&&S&&S.acct){Social.peek().then(a=>{if(!a){S.acct=null;ui.acctLost=true;save();render(true)}}).catch(()=>{})}
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.bind){ui[t.dataset.bind]=t.value}});
+applyTheme(getTheme());
 if(NP&&!S){
   // 起動時、ブラウザ側の保存が空でも、Preferencesに残っていれば復元する
   NP.get({key:KEY}).then(r=>{try{if(r&&r.value){S=JSON.parse(r.value);localStorage.setItem(KEY,r.value)}}catch(e){} render()}).catch(()=>render());
