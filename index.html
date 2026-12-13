@@ -2,104 +2,247 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#F2F4F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1412" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FirstStep4</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-/* 設計: 深緑の地にオレンジを1点だけ。数字(レベル・週)を大きく見せる、1画面1アクションのスマホアプリ */
+/* デザイン方針
+   - Apple Human Interface Guidelines: システムフォント、大きな見出し(Large Title)、半透明のナビゲーションバー、
+     44pt以上のタップ領域、グループ化されたリスト、セグメントコントロール、セーフエリア
+   - Material Design 3: 色の「役割」(primary / container / surface)、トーンで分ける面、角丸の段階、
+     押したときの状態レイヤー、フィルターチップのチェック表示
+   - ブランド: 深緑を基調に、行動ボタンだけオレンジ */
 :root{
-  --bg:#F3F6F2; --card:#FFFFFF; --ink:#1B2722; --muted:#5C6B64; --line:#D9E2DC;
-  --brand:#13322B; --on-brand:#FFFFFF; --accent:#E5571F; --tint:#E3EFE8;
-  --up:#1E7A4C; --hold:#4A6275; --down:#A8650A; --stop:#B3261E;
-  --font:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  --bg:#F2F4F1;            /* HIG: グループ背景 / M3: surface */
+  --card:#FFFFFF;          /* M3: surface-container-lowest */
+  --card2:#E8EEE9;         /* M3: surface-container-high */
+  --ink:#191C1A; --muted:#5B6660; --line:rgba(60,67,63,.16);
+  --brand:#1B4D3E; --on-brand:#FFFFFF;           /* M3: primary */
+  --tint:#CDEBDA; --on-tint:#06291D;             /* M3: primary-container */
+  --accent:#C94A14; --on-accent:#FFFFFF;         /* 行動ボタン(白文字でコントラスト4.5以上) */
+  --accent-soft:#FFDBCC;
+  --hero:#1B4D3E; --on-hero:#FFFFFF;
+  --up:#1E7A4C; --hold:#4A6275; --down:#9A5B05; --stop:#B3261E;
+  --font:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif;
+  --r-s:10px; --r-m:14px; --r-l:22px; --r-full:999px;
+  --shadow:0 1px 2px rgba(0,0,0,.06),0 1px 3px rgba(0,0,0,.05);
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0E1815; --card:#16241F; --ink:#EAF1ED; --muted:#9BB0A6; --line:#2A3D35;
-  --brand:#0A1F1A; --on-brand:#FFFFFF; --accent:#FF7A3D; --tint:#1D3329;
-  --up:#5CCB8F; --hold:#9CB6C9; --down:#F0B35A; --stop:#FF8A80; color-scheme:dark;}}
+  --bg:#0F1412; --card:#1A211E; --card2:#252D29; --ink:#E1E3DF; --muted:#A0ACA5; --line:rgba(200,215,205,.14);
+  --brand:#8FD5B5; --on-brand:#00382A; --tint:#1F4D3D; --on-tint:#ABF2D0;
+  --accent:#FF8A57; --on-accent:#3A1200; --accent-soft:#4A2311; --hero:#1E4A3B; --on-hero:#E6FFF2;
+  --up:#6FD69C; --hold:#A9C3D6; --down:#F2B866; --stop:#FFB4AB; --shadow:none; color-scheme:dark;}}
 :root[data-theme="dark"]{
-  --bg:#0E1815; --card:#16241F; --ink:#EAF1ED; --muted:#9BB0A6; --line:#2A3D35;
-  --brand:#0A1F1A; --on-brand:#FFFFFF; --accent:#FF7A3D; --tint:#1D3329;
-  --up:#5CCB8F; --hold:#9CB6C9; --down:#F0B35A; --stop:#FF8A80; color-scheme:dark;}
+  --bg:#0F1412; --card:#1A211E; --card2:#252D29; --ink:#E1E3DF; --muted:#A0ACA5; --line:rgba(200,215,205,.14);
+  --brand:#8FD5B5; --on-brand:#00382A; --tint:#1F4D3D; --on-tint:#ABF2D0;
+  --accent:#FF8A57; --on-accent:#3A1200; --accent-soft:#4A2311; --hero:#1E4A3B; --on-hero:#E6FFF2;
+  --up:#6FD69C; --hold:#A9C3D6; --down:#F2B866; --stop:#FFB4AB; --shadow:none; color-scheme:dark;}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.7;-webkit-text-size-adjust:100%}
-.app{max-width:480px;margin:0 auto;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
-header.top{display:flex;align-items:center;justify-content:space-between;padding:14px 0 10px}
-.mark{font-weight:900;font-size:18px;letter-spacing:.02em}
-.mark b{color:var(--accent)}
-.iconbtn{background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer}
-h1{font-size:28px;line-height:1.35;margin:8px 0 12px;font-weight:900;text-wrap:balance}
-h2{font-size:20px;line-height:1.4;margin:0 0 8px;font-weight:700;text-wrap:balance}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+.app{max-width:520px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+
+/* ナビゲーションバー(HIG: 半透明+下線、スクロールしても上に残る) */
+header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;
+  margin:0 calc(-1 * max(16px,env(safe-area-inset-left)));padding:calc(8px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));
+  background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:.5px solid var(--line)}
+.mark{font-weight:800;font-size:17px;letter-spacing:-.01em}
+.mark b{color:var(--accent);font-weight:800}
+.hdr{display:flex;gap:6px;align-items:center}
+.iconbtn{min-height:36px;background:var(--card2);border:0;color:var(--ink);border-radius:var(--r-full);padding:6px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.hdr .iconbtn{min-height:44px;padding:0 14px;background:transparent;color:var(--brand)}
+main>.iconbtn:first-child{margin-top:14px;background:transparent;color:var(--brand);padding:6px 4px;min-height:44px;font-size:17px;font-weight:500}
+
+/* 文字(HIG: Large Title 34 / Title2 22 / Body 17 / Footnote 13) */
+h1{font-size:32px;line-height:1.25;margin:6px 0 12px;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:21px;line-height:1.35;margin:22px 0 10px;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+main>h2:first-child,.card>h2:first-child,.hero h2:first-child{margin-top:0}
+.card h2{font-size:18px}
+main>.iconbtn:first-child+h2{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:4px 0 14px}
+h2.sec{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin:24px 4px 6px}
 p{margin:0 0 12px}
-.muted{color:var(--muted);font-size:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
-.hero{background:var(--brand);color:var(--on-brand);border-radius:18px;padding:22px 18px;margin:6px 0 16px}
-.hero .muted{color:#B9CFC5}
-.big{font-size:56px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums}
-.big small{font-size:18px;font-weight:700;margin-left:4px}
-.btn{display:block;width:100%;min-height:52px;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:900;font-size:17px;padding:12px 16px;cursor:pointer;margin:10px 0 0}
-.btn.sub{background:transparent;color:var(--ink);border:1.5px solid var(--line);font-weight:700}
-.btn[disabled]{opacity:.4;cursor:not-allowed}
-.btn:focus-visible,.opt:focus-visible,.chip:focus-visible,.iconbtn:focus-visible,.row:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.opt{display:block;width:100%;text-align:left;min-height:54px;margin:0 0 10px;padding:12px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;cursor:pointer}
-.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--tint);font-weight:700}
-.dots{display:flex;gap:6px;margin:4px 0 14px}
-.dots i{flex:1;height:5px;border-radius:3px;background:var(--line)}
-.dots i.on{background:var(--accent)}
+.muted{color:var(--muted);font-size:15px}
+main{padding-top:10px}
+
+/* 面(M3: カードはトーンで分け、枠線を使わない) */
+.card{background:var(--card);border:0;border-radius:var(--r-m);padding:16px;margin:0 0 14px;box-shadow:var(--shadow)}
+.hero{background:var(--hero);color:var(--on-hero);border-radius:var(--r-l);padding:24px 20px;margin:4px 0 18px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.07)}
+.hero .muted{color:inherit;opacity:.75}
+.hero h1{margin-top:4px}
+.big{font-size:60px;line-height:1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.big small{font-size:18px;font-weight:700;margin-left:6px;letter-spacing:0}
+
+/* ボタン(M3: filled / outlined, 角は全丸。HIG: 50pt前後の高さ) */
+.btn{position:relative;display:block;width:100%;min-height:52px;border:0;border-radius:var(--r-full);background:var(--accent);color:var(--on-accent);font:inherit;font-weight:700;font-size:17px;padding:12px 20px;cursor:pointer;margin:12px 0 0;overflow:hidden;transition:transform .1s,filter .15s}
+.btn.sub{background:var(--card2);color:var(--ink);font-weight:600}
+.btn::after,.opt::after,.chip::after,.row::after,.stampbtn::after{content:"";position:absolute;inset:0;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none;border-radius:inherit}
+.btn:active::after,.opt:active::after,.chip:active::after,.row:active::after,.stampbtn:active::after{opacity:.1}
+.btn:active{transform:scale(.985)}
+.btn[disabled]{background:var(--card2);color:var(--muted);opacity:.7;cursor:not-allowed;transform:none}
+.btn[disabled]::after{display:none}
+.btn:focus-visible,.opt:focus-visible,.chip:focus-visible,.iconbtn:focus-visible,.row:focus-visible,.stampbtn:focus-visible,.exbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* 選択肢(HIG: グループ化リストの行) */
+.opt{position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;min-height:56px;margin:0 0 8px;padding:12px 18px;border:0;border-radius:var(--r-m);background:var(--card);color:var(--ink);font:inherit;font-size:17px;cursor:pointer;box-shadow:var(--shadow);overflow:hidden}
+.opt::before{content:"";order:2;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;margin-left:12px}
+.opt[aria-pressed="true"]{background:var(--tint);color:var(--on-tint);font-weight:700}
+.opt[aria-pressed="true"]::before{border-color:var(--brand);background:var(--brand);box-shadow:inset 0 0 0 4px var(--tint)}
+.dots{display:flex;gap:6px;margin:8px 0 18px}
+.dots i{flex:1;height:4px;border-radius:2px;background:var(--card2)}
+.dots i.on{background:var(--brand)}
+
+/* チップ(M3: フィルターチップ。選ぶとチェックが付く) */
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
-.chip{min-height:44px;min-width:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
-.chip[aria-pressed="true"]{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
-.chip.rpe{flex:1;border-radius:12px;font-weight:900;font-size:18px}
-.label{font-weight:700;margin:14px 0 6px}
-.pill{display:inline-block;padding:2px 12px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;background:var(--hold)}
-.pill.up{background:var(--up)}.pill.down{background:var(--down)}.pill.refer{background:var(--stop)}.pill.lvl{background:var(--brand);color:var(--on-brand)}
-.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px;font:inherit;color:var(--ink);cursor:pointer}
-.row.done{border-left-color:var(--up)}.row.skip{border-left-color:var(--down)}.row.pain{border-left-color:var(--stop)}
-.row .day{font-weight:900;font-size:22px;width:34px;text-align:center}
+.chip{position:relative;min-height:44px;min-width:44px;padding:8px 16px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--card);color:var(--ink);font:inherit;font-size:16px;font-weight:500;cursor:pointer;overflow:hidden}
+.chip[aria-pressed="true"]{background:var(--tint);color:var(--on-tint);border-color:transparent;font-weight:700}
+.chip[aria-pressed="true"]:not(.rpe)::before{content:"✓ "}
+.chip.rpe{flex:1;font-weight:800;font-size:19px;padding:8px 0}
+.chip.rpe[aria-pressed="true"]{background:var(--brand);color:var(--on-brand)}
+/* セグメントコントロール(HIG) */
+.seg{display:flex;gap:0;padding:3px;background:var(--card2);border-radius:var(--r-s);margin:0 0 12px}
+.seg .chip{flex:1;border:0;background:transparent;border-radius:8px;min-height:40px;font-size:15px}
+.seg .chip[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.seg .chip[aria-pressed="true"]::before{content:none}
+.label{font-weight:700;font-size:15px;color:var(--muted);margin:20px 0 8px}
+
+.pill{display:inline-block;padding:3px 12px;border-radius:var(--r-full);font-size:13px;font-weight:700;color:#fff;background:var(--hold)}
+.pill.up{background:var(--up)}.pill.down{background:var(--down)}.pill.refer{background:var(--stop)}
+:root[data-theme="dark"] .pill,:root[data-theme="dark"] .pill.up{color:#10130F}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pill{color:#10130F}}
+.pill.lvl{background:var(--brand);color:var(--on-brand)}
+.hero .pill.lvl{background:var(--accent);color:var(--on-accent)}
+
+/* 予定の行(HIG: リスト行+右の「›」) */
+.row{position:relative;display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:0;border-radius:var(--r-m);padding:12px 14px;margin:0 0 8px;font:inherit;color:var(--ink);cursor:pointer;box-shadow:var(--shadow);overflow:hidden}
+.row::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:0 4px 4px 0;background:var(--line)}
+.row.done::before{background:var(--up)}.row.skip::before{background:var(--down)}.row.pain::before{background:var(--stop)}
+.row .day{font-weight:800;font-size:18px;min-width:52px;padding:6px 4px;text-align:center;line-height:1.15;background:var(--card2);border-radius:var(--r-s);font-variant-numeric:tabular-nums}
+.row.done .day{background:var(--tint);color:var(--on-tint)}
+.row .day small{display:block;font-size:11px;font-weight:600;color:var(--muted)}
+.row.done .day small{color:inherit;opacity:.8}
 .row .main{flex:1;min-width:0}
-.row .sub{font-size:13px;color:var(--muted)}
-.stripe{border-left:6px solid var(--hold)}.stripe.up{border-left-color:var(--up)}.stripe.down{border-left-color:var(--down)}.stripe.refer{border-left-color:var(--stop)}
+.row .sub{font-size:14px;color:var(--muted)}
+.row>span[aria-hidden]{color:var(--muted);font-size:22px}
+.row:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;background:transparent;outline:1px dashed var(--line);outline-offset:-1px}
+.row:disabled::after{display:none}
+
+.stripe{position:relative;overflow:hidden;padding-left:20px}
+.stripe::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--hold)}
+.stripe.up::before{background:var(--up)}.stripe.down::before{background:var(--down)}.stripe.refer::before{background:var(--stop)}
+.warn{position:relative;overflow:hidden;padding-left:20px;background:color-mix(in srgb,var(--stop) 10%,var(--card))}
+.warn::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--stop)}
 .stats{display:flex;gap:10px;margin:10px 0}
-.stat{flex:1;background:var(--tint);border-radius:12px;padding:10px 12px}
-.stat b{display:block;font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat{flex:1;background:var(--card2);border-radius:var(--r-m);padding:12px 14px}
+.stat b{display:block;font-size:28px;line-height:1.2;font-weight:800;font-variant-numeric:tabular-nums}
+
+/* 種目リスト */
 .ex{list-style:none;margin:0;padding:0}
-.ex li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.ex li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:.5px solid var(--line)}
 .ex li:last-child{border-bottom:0}
-.tag{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 6px;white-space:nowrap}
-.tag.light{color:var(--down);border-color:var(--down)}
-.ex li{flex-wrap:wrap;align-items:center}
-.exbtn{background:none;border:0;color:var(--ink);font:inherit;padding:0;text-align:left;cursor:pointer;display:flex;align-items:center;gap:6px;min-height:36px}
-.exbtn .how{font-size:12px;color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:0 6px;white-space:nowrap}
-.exbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.exguide{flex-basis:100%;margin:6px 0 4px;padding:10px 12px;background:var(--bg);border-radius:10px;font-size:14px;line-height:1.7}
-.exguide ol{margin:0 0 6px;padding-left:22px;list-style:decimal}
+.tag{font-size:12px;font-weight:600;color:var(--muted);background:var(--card2);border-radius:6px;padding:2px 8px;white-space:nowrap}
+.tag.light{color:var(--down);background:color-mix(in srgb,var(--down) 14%,transparent)}
+.exbtn{background:none;border:0;color:var(--ink);font:inherit;font-weight:600;padding:0;text-align:left;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px}
+.exbtn .how{font-size:12px;font-weight:700;color:var(--brand);background:var(--tint);border-radius:var(--r-full);padding:2px 10px;white-space:nowrap}
+:root[data-theme="dark"] .exbtn .how{color:var(--on-tint)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .exbtn .how{color:var(--on-tint)}}
+.exguide{flex-basis:100%;margin:2px 0 6px;padding:12px 14px;background:var(--card2);border-radius:var(--r-s);font-size:15px;line-height:1.7}
+.exguide ol{margin:0 0 8px;padding-left:22px;list-style:decimal}
 .ex .exguide li{display:list-item;border:0;padding:2px 0}
-.exguide .ng{color:var(--down);margin:0}
-.hdr{display:flex;gap:8px;align-items:center}
-.note{font-size:13px;color:var(--muted);border-top:1px solid var(--line);margin-top:24px;padding-top:12px}
-table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
-.warn{border-left:6px solid var(--stop)}
-.hero .pill.lvl{background:var(--accent)}
-.two{display:flex;gap:10px}.two .btn{margin-top:14px;font-size:15px;padding:10px 8px}
+.exguide .ng{color:var(--down);margin:0;font-weight:600}
+
+.note{font-size:13px;color:var(--muted);margin-top:28px;padding:14px 4px 0;border-top:.5px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 4px;border-bottom:.5px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:13px}
+.two{display:flex;gap:10px}.two .btn{margin-top:16px;font-size:15px;padding:10px 8px}
 .bgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.bd{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);font-size:14px;line-height:1.5}
-.bd.on{border-color:var(--accent);background:var(--tint)}.bd.off{opacity:.6}
-.cardimg{display:block;width:100%;height:auto;aspect-ratio:1/1;border-radius:14px;border:1px solid var(--line);background:var(--tint);margin:0 0 4px}
-input.txt{display:block;width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;padding:8px 14px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)}
-input.txt:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.msgline{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--tint);font-size:14px}
-.mem{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px}
-.mem.me{border-color:var(--accent)}
+.bd{border:0;border-radius:var(--r-m);padding:12px 14px;background:var(--card);font-size:14px;line-height:1.5;box-shadow:var(--shadow)}
+.bd.on{background:var(--tint);color:var(--on-tint)}.bd.off{opacity:.55}
+.cardimg{display:block;width:100%;height:auto;aspect-ratio:1/1;border-radius:var(--r-l);background:var(--card2);margin:0 0 4px;box-shadow:var(--shadow)}
+input.txt{display:block;width:100%;min-height:52px;border:1px solid var(--line);border-radius:var(--r-s);padding:10px 14px;font:inherit;font-size:17px;background:var(--card);color:var(--ink)}
+input.txt:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 25%,transparent)}
+.msgline{margin:12px 0 0;padding:12px 14px;border-radius:var(--r-s);background:var(--tint);color:var(--on-tint);font-size:15px}
+.mem{background:var(--card);border-radius:var(--r-m);padding:14px 16px;margin:0 0 10px;box-shadow:var(--shadow)}
+.mem.me{background:var(--tint);color:var(--on-tint)}
 .mem .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.mem .stamps{display:flex;gap:8px;margin-top:8px}
-.stampbtn{flex:1;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
-.stampbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.code{font-size:30px;font-weight:900;letter-spacing:.18em;font-variant-numeric:tabular-nums}
+.mem .stamps{display:flex;gap:8px;margin-top:10px}
+.stampbtn{position:relative;flex:1;min-height:44px;border:0;border-radius:var(--r-full);background:var(--card2);color:var(--ink);font:inherit;font-size:15px;cursor:pointer;overflow:hidden}
+.code{font-size:32px;font-weight:800;letter-spacing:.18em;font-variant-numeric:tabular-nums;color:var(--brand)}
+
+/* ---- 2回目の調整: 画面の構成 ---- */
+/* タブバー(HIG: Tab bar / M3: Navigation bar の「選択中の丸い印」) */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:none;justify-content:center;
+  padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+  background:color-mix(in srgb,var(--bg) 85%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+  border-top:.5px solid var(--line)}
+body.tabs .tabbar{display:flex}
+body.tabs .app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.tabbar .in{display:flex;width:100%;max-width:520px}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;background:none;border:0;color:var(--muted);font:inherit;font-size:11px;font-weight:600;cursor:pointer;padding:4px 0}
+.tab .ic{display:flex;align-items:center;justify-content:center;width:56px;height:30px;border-radius:var(--r-full);transition:background .2s}
+.tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tab[aria-current="page"]{color:var(--brand)}
+.tab[aria-current="page"] .ic{background:var(--tint)}
+:root[data-theme="dark"] .tab[aria-current="page"]{color:var(--on-tint)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tab[aria-current="page"]{color:var(--on-tint)}}
+.tab:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;border-radius:12px}
+/* タブの先頭画面では「もどる」を出さない(HIG) */
+body.tabs main>[data-act="closeSub"]:first-child,body.tabs main>[data-act="closeAbout"]:first-child{display:none}
+body.tabs main>[data-act="closeSub"]:first-child+h2,body.tabs main>[data-act="closeAbout"]:first-child+h2{font-size:32px;font-weight:800;letter-spacing:-.02em;margin:14px 0 14px}
+/* ヘッダーの表示切りかえ(アイコン) */
+#themeBtn{width:44px;padding:0;display:flex;align-items:center;justify-content:center}
+#themeBtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* はじめの画面: 機能の紹介(HIG: Onboarding) */
+.feat{list-style:none;margin:0 0 4px;padding:0}
+.feat li{display:flex;gap:14px;align-items:flex-start;padding:10px 0}
+.feat .fi{flex:none;width:44px;height:44px;border-radius:12px;background:var(--tint);color:var(--brand);display:flex;align-items:center;justify-content:center}
+:root[data-theme="dark"] .feat .fi{color:var(--on-tint)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .feat .fi{color:var(--on-tint)}}
+.feat svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.feat b{display:block;font-size:16px;line-height:1.4}
+.feat span{font-size:14px;color:var(--muted);line-height:1.5}
+/* 今週の進み具合リング(HIG: アクティビティのリング) */
+.hero.wk{display:flex;justify-content:space-between;gap:12px}
+.hero.wk::after{display:none}
+.ring{position:relative;flex:none;width:96px;height:96px;align-self:center}
+.ring svg{width:96px;height:96px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:10}
+.ring .bgc{stroke:rgba(255,255,255,.16)}
+.ring .fg{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .6s}
+.ring .lbl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.ring .lbl b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.ring .lbl small{font-size:11px;opacity:.8}
+.hero .meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:12px;font-size:14px}
+/* 記録ボタンを画面の下に固定(片手で押せる) */
+.stickybar{position:sticky;bottom:0;z-index:5;margin:8px calc(-1 * max(16px,env(safe-area-inset-left))) 0;
+  padding:8px max(16px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  background:linear-gradient(to top,var(--bg) 70%,transparent)}
+.stickybar .btn{margin-top:0;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.amt{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.setinfo{margin:0 0 6px;font-size:14px;color:var(--muted)}
+.setinfo b{display:inline-block;margin-right:6px;padding:2px 10px;border-radius:var(--r-full);background:var(--tint);color:var(--on-tint);font-size:13px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lu{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+.tab .lu{width:22px;height:22px;stroke-width:1.9}
+#themeBtn .lu{width:22px;height:22px}
+.feat .lu{width:24px;height:24px}
+.btn .lu{margin-right:8px;vertical-align:-4px}
+.back{display:inline-flex;align-items:center;gap:2px}
+.back .lu{width:22px;height:22px}
+.row .chev{color:var(--muted);width:20px;height:20px}
+.row .sub .lu{width:15px;height:15px;vertical-align:-3px;margin-right:3px}
+.row.done .sub .lu{color:var(--up)}.row.pain .sub .lu{color:var(--stop)}.row.skip .sub .lu{color:var(--down)}
+.bd{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.bd .bi{flex:none;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--card2)}
+.bd.on .bi{background:var(--accent);color:var(--on-accent)}
+h2.sec{display:flex;align-items:center;gap:6px}
+h2.sec .lu{width:16px;height:16px}
 </style>
 </head>
 <body>
@@ -107,11 +250,17 @@ input.txt:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   <header class="top">
     <span class="mark">First<b>Step</b>4</span>
     <span class="hdr"><button class="iconbtn" data-act="theme" id="themeBtn" type="button"></button>
-    <button class="iconbtn" data-act="about" id="aboutBtn" type="button">設定</button></span>
+</span>
   </header>
   <main id="app" aria-live="polite"></main>
   <p class="note">診断や治療のアドバイスはしません。ここに出る数字は学生が決めた仮の値で、専門家の確認はこれからです。体調に不安があるときは、保護者や先生に相談してください。</p>
 </div>
+<nav class="tabbar" id="tabbar" aria-label="メインメニュー"><div class="in">
+  <button class="tab" data-act="tab" data-v="home" type="button"><span class="ic" aria-hidden="true"><svg class="lu" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg></span>ホーム</button>
+  <button class="tab" data-act="tab" data-v="badges" type="button"><span class="ic" aria-hidden="true"><svg class="lu" viewBox="0 0 24 24" aria-hidden="true"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526" /> <circle cx="12" cy="8" r="6" /></svg></span>バッジ</button>
+  <button class="tab" data-act="tab" data-v="group" type="button"><span class="ic" aria-hidden="true"><svg class="lu" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></svg></span>友達</button>
+  <button class="tab" data-act="tab" data-v="about" type="button"><span class="ic" aria-hidden="true"><svg class="lu" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></svg></span>設定</button>
+</div></nav>
 <script>
 // FirstStep4(仮称) 判定ロジック  ※数値はすべて「仮の値」。現場の先生の意見(1名)を参考に調整済み。10名のテスト結果で再調整する前提。
 // 使い方: node firststep4_logic.js  → 末尾のテストが実行されます
@@ -154,16 +303,51 @@ function decideStartLevel(answers) {
 }
 
 // ---------- 2. 4週間プログラム ----------
-// レベルごとの基本メニュー(週の回数・1回の分数)。先に用意した表から「選ぶ」方式
+// 体育の先生の助言(2026-12)で改訂:
+//  - 自重のエクササイズなので、毎回同じ「全身メニュー」でよい(部位のローテーションはやめる)
+//  - 回数・秒数・セット数をレベルで決め、慣れたらレベルを上げる
+//  - 体幹の種目と、おわりのストレッチを入れる
+// 週の回数(先生のおすすめは週4日。レベル1だけ週3回から)
 const BASE_PLAN = {
-  1: { sessions: 2, minutes: 20 },
-  2: { sessions: 3, minutes: 20 },
-  3: { sessions: 3, minutes: 30 },
-  4: { sessions: 4, minutes: 30 },
-  5: { sessions: 4, minutes: 40 },
+  1: { sessions: 3 },
+  2: { sessions: 4 },
+  3: { sessions: 4 },
+  4: { sessions: 4 },
+  5: { sessions: 4 },
 };
-// 同じ部位が2日連続にならないよう、この順番で回す
-const MENU_ROTATION = ['全身A', '下半身', '上半身', '全身B'];
+// 種目: [名前, 負担がかかりやすい部位, 'reps'(回) か 'sec'(秒), 左右それぞれか]
+const EX = {
+  kneePush: ['膝つき腕立て伏せ', 'かた', 'reps', false],
+  push:     ['腕立て伏せ', 'かた', 'reps', false],
+  crunch:   ['腹筋(クランチ)', 'こし', 'reps', false],
+  chairSq:  ['イス・スクワット', 'ひざ', 'reps', false],
+  squat:    ['スクワット', 'ひざ', 'reps', false],
+  plank:    ['プランク', 'こし', 'sec', false],
+  birddog:  ['バードドッグ', 'こし', 'sec', true],
+  sidePl:   ['ひざつきサイドプランク', 'こし', 'sec', true],
+};
+// レベル別の基本量。1〜3は先生の例、4・5は先生の③からの延長(仮。先生に確認予定)
+const ROUTINE = {
+  1: { sets: 1, items: [['kneePush', 15], ['crunch', 15], ['chairSq', 15], ['plank', 20], ['birddog', 20], ['sidePl', 20]] },
+  2: { sets: 2, items: [['kneePush', 15], ['crunch', 15], ['chairSq', 15], ['plank', 20], ['birddog', 20], ['sidePl', 20]] },
+  3: { sets: 2, items: [['push', 15], ['crunch', 15], ['squat', 15], ['plank', 30], ['birddog', 30], ['sidePl', 30]] },
+  4: { sets: 3, items: [['push', 15], ['crunch', 15], ['squat', 15], ['plank', 30], ['birddog', 30], ['sidePl', 30]] },
+  5: { sets: 3, items: [['push', 15], ['crunch', 20], ['squat', 20], ['plank', 40], ['birddog', 40], ['sidePl', 40]] },
+};
+const MENU_NAME = '全身メニュー';
+// その週の量。回数は整数、秒数は5秒きざみに丸める
+function routine(level, volumeFactor) {
+  const r = ROUTINE[level], f = volumeFactor || 1;
+  const items = r.items.map(([k, base]) => {
+    const [name, part, unit, perSide] = EX[k];
+    const amount = unit === 'reps' ? Math.round(base * f) : Math.round((base * f) / 5) * 5;
+    return { key: k, name, part, unit, perSide, amount };
+  });
+  // 目安の時間: 1回=3秒、左右は2倍、種目の間に20秒休む。ウォームアップとストレッチで+10分
+  const setSec = items.reduce((t, it) => t + (it.unit === 'reps' ? it.amount * 3 : it.amount) * (it.perSide ? 2 : 1) + 20, 0);
+  const minutes = Math.round((setSec * r.sets) / 60) + 10;
+  return { sets: r.sets, items, minutes };
+}
 
 // availableDays: 運動できる曜日(0=日〜6=土)。少なくとも1日は休養日にする
 function buildWeek(level, volumeFactor, availableDays) {
@@ -175,11 +359,8 @@ function buildWeek(level, volumeFactor, availableDays) {
   for (let i = 0; i < maxDays; i++) {
     picked.push(days[Math.floor((i * days.length) / maxDays)]);
   }
-  return picked.map((day, i) => ({
-    day,
-    menu: MENU_ROTATION[i % MENU_ROTATION.length],
-    minutes: Math.round(base.minutes * volumeFactor),
-  }));
+  const minutes = routine(level, volumeFactor).minutes;
+  return picked.map((day) => ({ day, menu: MENU_NAME, minutes }));
 }
 
 // ---------- 3. 週末の自動調整 ----------
@@ -268,6 +449,29 @@ function earnedBadges(summary) {
   return BADGES.map(b => ({ id: b.id, name: b.name, desc: b.desc, earned: !!b.test(summary) }));
 }
 
+// ---------- 5. 日付(週は日曜はじまり) ----------
+// 日付は 'YYYY-MM-DD'(端末の現地の日付)。時刻やタイムゾーンのずれを避けるため、UTCの0時で計算する。
+function isoToUtc(iso) { const [y, m, d] = iso.split('-').map(Number); return Date.UTC(y, m - 1, d); }
+function utcToIso(ms) { const d = new Date(ms); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); }
+function addDays(iso, n) { return utcToIso(isoToUtc(iso) + n * 86400000); }
+function weekdayOf(iso) { return new Date(isoToUtc(iso)).getUTCDay(); } // 0=日〜6=土
+function daysBetween(fromIso, toIso) { return Math.round((isoToUtc(toIso) - isoToUtc(fromIso)) / 86400000); }
+function sessionDate(weekStart, day) { return addDays(weekStart, day); }
+// 記録できるのは「その日」から。先の日の記録は、先に入れられない(バッジを秒で集められないように)
+function canRecord(dateIso, todayIso) { return dateIso <= todayIso; }
+// 1週目の始め方。今日より前の曜日は予定に入れない。
+// 今週に残る曜日が少なすぎる(minSessions未満)ときは、来週の日曜から始める。
+function planStart(todayIso, availableDays, minSessions) {
+  const min = minSessions === undefined ? 2 : minSessions;
+  const all = [...new Set(availableDays)].sort((a, b) => a - b);
+  const dow = weekdayOf(todayIso);
+  const remaining = all.filter(d => d >= dow);
+  if (remaining.length >= Math.min(min, all.length)) {
+    return { weekStart: addDays(todayIso, -dow), days: remaining, delayed: false };
+  }
+  return { weekStart: addDays(todayIso, 7 - dow), days: all, delayed: true };
+}
+
 
 </script>
 <script>
@@ -289,7 +493,14 @@ const MENU={
  '上半身':[['膝つき腕立て伏せ','かた'],['タオルロウ','かた'],['バードドッグ','こし']],
  '全身B':[['ヒップリフト','こし'],['スクワット','ひざ'],['腕立て伏せ(壁)','かた']]
 };
+// 体育の先生に確認していただいた種目(2026-12)。それ以外は、これから確認する
+const REVIEWED=new Set(['イス・スクワット','スクワット','膝つき腕立て伏せ','プランク','ランジ','かかと上げ','タオルロウ','バードドッグ','ヒップリフト','腕立て伏せ(壁)']);
 const EXGUIDE={
+ 'イス・スクワット':{how:['イスの前に立ち、足を肩幅に開く','イスの座面に、ゆっくりおしりを下ろしていく','おしりが座面にふれたら、元の位置まで立ち上がる','ひざは内側に入れない。息を吐きながら立つ'],ng:'ひざが痛いときは、浅く下ろすか、休んでください。'},
+ '腹筋(クランチ)':{how:['あおむけになり、ひざを立てる','手は胸の前で組むか、太ももの上に置く','おへそをのぞきこむように、かたが床から少しはなれるまで起き上がる','ゆっくり戻す。首を手で引っぱらない'],ng:'こしや首が痛いときは、休んでください。'},
+ '腕立て伏せ':{how:['手は肩幅より少し広くつく','頭からかかとまで、一直線にする','ひじを曲げて胸を床に近づけ、押して戻る','きついときは、途中からひざをついてよい'],ng:'かたが痛いときは、ひざをついてやるか、休んでください。'},
+ 'ひざつきサイドプランク':{how:['横向きに寝て、ひざを曲げる。ひじは肩の真下につく','こしを持ち上げて、頭からひざまでを一直線にする','息を止めずに、そのまま止まる','反対側も、同じ秒数やる'],ng:'こしやかたが痛いときは、すぐにやめてください。'},
+ 'おわりのストレッチ':{how:['太ももの前、太もものうら、ふくらはぎ、かたと胸をのばす','それぞれ20〜30秒、反動をつけずにゆっくり','息を止めず、痛くない範囲で'],ng:'痛みが出るところは、のばさないでください。'},
  'スクワット':{how:['足を肩幅に開き、つま先を少し外に向ける','イスに座るつもりで、おしりを後ろに引きながら、ゆっくり下げる','ひざがつま先より大きく前に出ないように。ひざは内側に入れない','息を吐きながら立ち上がる'],ng:'ひざが痛いときは、浅く曲げるか、休んでください。'},
  '膝つき腕立て伏せ':{how:['ひざを床につき、手は肩より少し外に置く','頭からひざまでが、一直線になるようにする','ひじを曲げて、胸を床に近づけ、押して戻る','こしが反ったり、落ちたりしないように'],ng:'かたが痛いときは、壁に手をついてやるか、休んでください。'},
  'プランク':{how:['ひじを肩の真下について、うつぶせになる','頭からかかとまで、一直線にする','おなかに力を入れて、息は止めずに続ける','こしが落ちてきたら、ひざをついてよい'],ng:'こしが痛いときは、すぐにやめてください。'},
@@ -300,6 +511,9 @@ const EXGUIDE={
  'ヒップリフト':{how:['あおむけで、ひざを立てる。足はこし幅','おしりを持ち上げて、ひざからかたまでを一直線にする','こしを反らしすぎない。ゆっくり下ろす'],ng:'こしが痛いときは、持ち上げる高さを低くするか、休んでください。'},
  '腕立て伏せ(壁)':{how:['壁から腕1本ぶん離れて立つ。手はかたの高さ','体を一直線にしたまま、ひじを曲げて壁に近づく','壁を押して、元にもどる'],ng:'かたが痛いときは、壁に近づく深さを浅くするか、休んでください。'}
 };
+// アイコン: Lucide (https://lucide.dev, ISCライセンス) v1.91.0 の線画をそのまま埋め込み
+const ICON={"house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "award": "<path d=\"m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526\" /> <circle cx=\"12\" cy=\"8\" r=\"6\" />", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" />", "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\" /> <path d=\"M12 2v2\" /> <path d=\"M12 20v2\" /> <path d=\"m4.93 4.93 1.41 1.41\" /> <path d=\"m17.66 17.66 1.41 1.41\" /> <path d=\"M2 12h2\" /> <path d=\"M20 12h2\" /> <path d=\"m6.34 17.66-1.41 1.41\" /> <path d=\"m19.07 4.93-1.41 1.41\" />", "moon": "<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\" />", "sun-moon": "<path d=\"M12 2v2\" /> <path d=\"M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715\" /> <path d=\"M16 12a4 4 0 0 0-4-4\" /> <path d=\"m19 5-1.256 1.256\" /> <path d=\"M20 12h2\" />", "clipboard-list": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\" /> <path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\" /> <path d=\"M12 11h4\" /> <path d=\"M12 16h4\" /> <path d=\"M8 11h.01\" /> <path d=\"M8 16h.01\" />", "trending-up": "<path d=\"M16 7h6v6\" /> <path d=\"m22 7-8.5 8.5-5-5L2 17\" />", "shield-check": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />", "chevron-left": "<path d=\"m15 18-6-6 6-6\" />", "chevron-right": "<path d=\"m9 18 6-6-6-6\" />", "check": "<path d=\"M20 6 9 17l-5-5\" />", "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />", "triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" />", "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />", "footprints": "<path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0\" /> <path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0\" /> <path d=\"M16 17h4\" /> <path d=\"M4 13h4\" />", "dumbbell": "<path d=\"M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z\" /> <path d=\"m2.5 21.5 1.4-1.4\" /> <path d=\"m20.1 3.9 1.4-1.4\" /> <path d=\"M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z\" /> <path d=\"m9.6 14.4 4.8-4.8\" />", "circle-check-big": "<path d=\"M21.801 10A10 10 0 1 1 17 3.335\" /> <path d=\"m9 11 3 3L22 4\" />", "flame": "<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\" />", "trophy": "<path d=\"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2\" /> <path d=\"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2\" /> <path d=\"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3\" /> <path d=\"M4 22h16\" /> <path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\" /> <path d=\"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3\" />", "user-round": "<circle cx=\"12\" cy=\"8\" r=\"5\" /> <path d=\"M20 21a8 8 0 0 0-16 0\" />", "palette": "<path d=\"M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z\" /> <circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\" /> <circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\" /> <circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\" /> <circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />", "database": "<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\" /> <path d=\"M3 5v14a9 3 0 0 0 18 0V5\" /> <path d=\"M3 12a9 3 0 0 0 18 0\" />", "trash-2": "<path d=\"M10 11v6\" /> <path d=\"M14 11v6\" /> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /> <path d=\"M3 6h18\" /> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" />", "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /> <path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />", "share-2": "<circle cx=\"18\" cy=\"5\" r=\"3\" /> <circle cx=\"6\" cy=\"12\" r=\"3\" /> <circle cx=\"18\" cy=\"19\" r=\"3\" /> <line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\" /> <line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\" />", "log-out": "<path d=\"m16 17 5-5-5-5\" /> <path d=\"M21 12H9\" /> <path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\" />", "refresh-cw": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /> <path d=\"M21 3v5h-5\" /> <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /> <path d=\"M8 16H3v5\" />"};
+function ic(n,c){return '<svg class="lu'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+ICON[n]+'</svg>'}
 const THEME_KEY='firststep4.theme';
 function getTheme(){try{const t=localStorage.getItem(THEME_KEY);return t==='light'||t==='dark'?t:'auto'}catch(e){return 'auto'}}
 function applyTheme(t){
@@ -307,7 +521,8 @@ function applyTheme(t){
   if(t==='auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme',t);
   try{if(t==='auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY,t)}catch(e){}
   const b=document.getElementById('themeBtn');
-  if(b){const n={auto:'自動',light:'ライト',dark:'ダーク'}[t];b.textContent='表示: '+n;b.setAttribute('aria-label','表示: '+n+'(押すと切りかえます)')}
+  if(b){const n={auto:'自動',light:'ライト',dark:'ダーク'}[t];
+    b.innerHTML=ic({auto:'sun-moon',light:'sun',dark:'moon'}[t]);b.setAttribute('aria-label','表示: '+n+'(押すと切りかえます)');b.title='表示: '+n}
 }
 // スマホアプリ(Capacitor)の中では、端末の保存領域(Preferences)にも二重に保存する。
 // ブラウザの保存領域は、端末の空きが少ないときなどに消されることがあるため。
@@ -338,6 +553,12 @@ function vWelcome(){return `
 <div class="hero"><p class="muted" style="margin:0">運動を始めたばかりの人へ</p>
 <h1>最初の4週間を、<br>けがなく続ける。</h1>
 <p style="margin:0">5つの質問に答えると、いまの自分に合ったメニューを4週間分つくります。毎回「きつさ」と「痛み」を記録すると、来週の量を自動で決め直します。</p></div>
+<ul class="feat">
+<li><span class="fi"><svg class="lu" viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="M12 11h4" /> <path d="M12 16h4" /> <path d="M8 11h.01" /> <path d="M8 16h.01" /></svg></span><div><b>5つの質問で、自分用のメニュー</b><span>いまの体力にあわせて、4週間分の予定をつくります。</span></div></li>
+<li><span class="fi"><svg class="lu" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7h6v6" /> <path d="m22 7-8.5 8.5-5-5L2 17" /></svg></span><div><b>毎週、量を自動で調整</b><span>「きつさ」と「痛み」の記録から、来週の量を決め直します。</span></div></li>
+<li><span class="fi"><svg class="lu" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" /></svg></span><div><b>けがを防ぐしくみ</b><span>同じ場所が何度も痛むときは、運動を止めて相談をすすめます。</span></div></li>
+<li><span class="fi"><svg class="lu" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></svg></span><div><b>友達と、続けた回数を見せ合う</b><span>バッジやスタンプで、続けるきっかけをつくります。</span></div></li>
+</ul>
 <div class="card"><h2>はじめる前に</h2>
 <p class="muted">記録はこの端末に保存されます。ログイン(任意)をすると、クラウドにも保存できて、機種変更でも記録を戻せます。友達グループは、登録した人だけが使えて、ニックネームと達成回数だけを見せ合います。</p>
 <p class="muted" style="margin:0">所要時間は約1分です。</p></div>
@@ -346,7 +567,7 @@ ${Social.ready?'<button class="btn sub" data-act="openAccount" type="button">す
 
 function vQ(){
   const total=6, i=ui.q;
-  if(i===0){return `<button class="iconbtn" data-act="qExit" type="button">‹ もどる</button>`+dots(0,total)+`
+  if(i===0){return `<button class="iconbtn" data-act="qExit" type="button"><span class="back"><svg class="lu" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>もどる</span></button>`+dots(0,total)+`
 <h2>最近、胸の痛みやめまいを感じたことはありますか？</h2>
 <p class="muted">運動のあとに、いつもと違う強い痛みや、立っていられないほどのめまいがあった場合も「ある」を選んでください。</p>
 <button class="opt" data-act="warn" data-v="0" aria-pressed="${ui.warn===false}" type="button">ない</button>
@@ -374,45 +595,75 @@ function vResult(){const r=ui.result;return `
 <div class="big">レベル${r.startLevel}<small>${LEVEL_NAME[r.startLevel]}</small></div>
 <p style="margin:10px 0 0">点数は${r.total}点(0〜11点)でレベル${r.level}でした。けがを防ぐため、一段低いレベルから始めます。</p></div>
 <div class="card"><h2>週あたりの目安</h2>
-<p style="margin:0">週${BASE_PLAN[r.startLevel].sessions}回 × 1回${BASE_PLAN[r.startLevel].minutes}分。休養日を必ず入れます。</p>
+<p style="margin:0">週${Math.min(BASE_PLAN[r.startLevel].sessions,ui.days.length)}回 × 1回 約${routine(r.startLevel,1).minutes}分(${routine(r.startLevel,1).sets}セット)。休養日を必ず入れます。</p>
+<p class="muted" style="margin:8px 0 0">${routine(r.startLevel,1).items.map(it=>h(it.name)+(it.perSide?'左右':'')+it.amount+(it.unit==='reps'?'回':'秒')).join('、')}、おわりのストレッチ。体育の先生の助言をもとに決めました。</p>
 ${r.cap?'<p class="muted" style="margin:8px 0 0">「連続で走れない」ため、レベルの上限を2にしています。</p>':''}
 ${r.group==='それ以外'&&scoreToLevel(r.total)>3&&!r.cap?'<p class="muted" style="margin:8px 0 0">部活に入っていないため、レベルの上限を3にしています。</p>':''}</div>
 <button class="btn" data-act="start" type="button">4週間を始める</button>
 <button class="btn sub" data-act="restartIntake" type="button">答えなおす</button>`}
 
 function weekStat(w){const done=w.sessions.filter(s=>s.done!==null).length;return {done,total:w.sessions.length}}
-function sessLabel(s){
+function todayISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function mdLabel(iso){const p=iso.split('-').map(Number);return p[1]+'/'+p[2]+'('+DAYS[weekdayOf(iso)]+')'}
+function sDate(w,s){return w.start?sessionDate(w.start,s.day):null}
+function isLocked(w,s){const d=sDate(w,s);return !!d&&!canRecord(d,todayISO())}   // まだ来ていない日は、記録できない
+const SESS_IC={locked:'lock',done:'check',skip:'x',pain:'triangle-alert'};
+function sessLabel(s,w){
+  if(w&&s.done===null&&isLocked(w,s)) return ['locked',mdLabel(sDate(w,s))+'から記録できます'];
   if(s.done===null) return ['','まだ記録していません'];
   const p=s.pain?`・${s.pain==='その他'&&s.painNote?'その他('+s.painNote+')':s.pain}が痛い`:'';
   if(s.done) return [s.pain?'pain':'done',`やった・きつさ${s.rpe}${p}`];
   return [s.pain?'pain':'skip',`できなかった${p}`];
 }
+function exGuideHtml(n){
+  const g=EXGUIDE[n];
+  return `<div class="exguide"><ol>${g.how.map(x=>'<li>'+h(x)+'</li>').join('')}</ol><p class="ng">${h(g.ng)} 痛みを感じたら、すぐやめて、記録で「痛み」を選んでください。</p><p class="muted" style="margin:6px 0 0;font-size:12px">${REVIEWED.has(n)?'体育の先生に確認していただいた説明です。':'一般的なやり方の説明です。先生の確認は、これからです。'}</p></div>`;
+}
+function exItem(n,right){
+  const g=EXGUIDE[n],open=!!(ui.exOpen&&ui.exOpen[n]);
+  return `<li><button class="exbtn" data-act="exToggle" data-n="${h(n)}" aria-expanded="${open}" type="button"><span>${h(n)}</span>${g?'<span class="how">'+(open?'とじる':'やり方')+'</span>':''}</button><span>${right}</span>`+(g&&open?exGuideHtml(n):'')+'</li>';
+}
 function exList(w,menu){const light=w.lighten||[];
-  return '<ul class="ex">'+MENU[menu].map(([n,p],i)=>{
-    const g=EXGUIDE[n],open=!!(ui.exOpen&&ui.exOpen[n]);
-    return `<li><button class="exbtn" data-act="exToggle" data-n="${h(n)}" aria-expanded="${open}" type="button"><span>${h(n)}</span>${g?'<span class="how">'+(open?'とじる':'やり方')+'</span>':''}</button><span>${light.includes(p)?'<span class="tag light">軽めに</span> ':''}<span class="tag">${h(p)}</span></span>`+
-    (g&&open?`<div class="exguide"><ol>${g.how.map(x=>'<li>'+h(x)+'</li>').join('')}</ol><p class="ng">${h(g.ng)} 痛みを感じたら、すぐやめて、記録で「痛み」を選んでください。</p><p class="muted" style="margin:6px 0 0;font-size:12px">一般的なやり方の説明です。専門家の確認は、これからです。</p></div>`:'')+'</li>'}).join('')+'</ul>'}
+  if(MENU[menu]){   // 古い記録(部位ごとのメニュー)
+    return '<ul class="ex">'+MENU[menu].map(([n,p])=>exItem(n,`${light.includes(p)?'<span class="tag light">軽めに</span> ':''}<span class="tag">${h(p)}</span>`)).join('')+'</ul>';
+  }
+  const r=routine(w.level,w.factor);
+  return `<p class="setinfo"><b>${r.sets}セット</b> 上から順に1周して1セット。種目の間は20秒ほど休みます。</p><ul class="ex">`+
+    r.items.map(it=>exItem(it.name,`${light.includes(it.part)?'<span class="tag light">軽めに</span> ':''}<span class="amt">${it.perSide?'左右':''}${it.amount}${it.unit==='reps'?'回':'秒'}</span>`)).join('')+
+    exItem('おわりのストレッチ','<span class="amt">各20〜30秒</span>')+'</ul>';
+}
 
+function nextOpen(w){
+  if(!w.start) return '';
+  const lk=w.sessions.filter(s=>s.done===null&&isLocked(w,s)).map(s=>sDate(w,s)).sort();
+  const dateNote=lk.length?'次に記録できるのは '+mdLabel(lk[0])+' です。':'';
+  return dateNote+' 記録は、その日になってから入力できます。';
+}
+function ring(done,total){
+  const r=40,c=2*Math.PI*r,p=total?done/total:0;
+  return `<div class="ring" role="img" aria-label="今週 ${done}/${total}回 記録ずみ"><svg viewBox="0 0 96 96" aria-hidden="true"><circle class="bgc" cx="48" cy="48" r="${r}"/><circle class="fg" cx="48" cy="48" r="${r}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c*(1-p)).toFixed(1)}" ${done?'':'style="opacity:0"'}/></svg><div class="lbl"><b>${done}/${total}</b><small>記録ずみ</small></div></div>`;
+}
 function vHome(){
   const w=wk(),st=weekStat(w),all=st.done===st.total;
   return `
-<div class="hero"><p class="muted" style="margin:0">4週間のうち</p>
-<div class="big">第${w.n}週</div>
-<p style="margin:10px 0 0"><span class="pill lvl">レベル${w.level}</span> 　負荷 ×${w.factor.toFixed(2)}　1回${w.sessions[0]?w.sessions[0].minutes:0}分</p></div>
+<div class="hero wk"><div><p class="muted" style="margin:0">4週間のうち</p>
+<div class="big">第${w.n}週</div>${w.start?`<p class="muted" style="margin:4px 0 0">${mdLabel(w.start)} 〜 ${mdLabel(addDays(w.start,6))}</p>`:''}
+<div class="meta"><span class="pill lvl">レベル${w.level}</span><span>負荷 ×${w.factor.toFixed(2)}</span><span>${MENU[(w.sessions[0]||{}).menu]?'':routine(w.level,w.factor).sets+'セット・'}1回 約${w.sessions[0]?w.sessions[0].minutes:0}分</span></div></div>
+${ring(st.done,st.total)}</div>
 ${(w.lighten&&w.lighten.length)?`<div class="card stripe down"><b>先週の痛み:</b> ${h(w.lighten.join('・'))}の種目は軽めにやってください。痛むときは、その種目を休んでかまいません。</div>`:''}
 <h2>今週の予定 <span class="muted">${st.done}/${st.total}回 記録ずみ</span></h2>
-${w.sessions.map((s,i)=>{const [c,t]=sessLabel(s);return `<button class="row ${c}" data-act="open" data-i="${i}" type="button"><span class="day">${DAYS[s.day]}</span><span class="main"><b>${h(s.menu)}</b> ・ ${s.minutes}分<br><span class="sub">${h(t)}</span></span><span aria-hidden="true">›</span></button>`}).join('')}
+${w.sessions.map((s,i)=>{const [c,t]=sessLabel(s,w);const lk=c==='locked';return `<button class="row ${c}" data-act="open" data-i="${i}" ${lk?'disabled':''} type="button"><span class="day">${w.start?mdLabel(sDate(w,s)).replace(/\(.\)/,''):DAYS[s.day]}${w.start?'<small>'+DAYS[s.day]+'</small>':''}</span><span class="main"><b>${h(s.menu)}</b> ・ ${s.minutes}分<br><span class="sub">${SESS_IC[c]?ic(SESS_IC[c]):''}${h(t)}</span></span><span aria-hidden="true">${ic('chevron-right','chev')}</span></button>`}).join('')}
 <button class="btn" data-act="review" ${all?'':'disabled'} type="button">今週をふりかえる</button>
-${all?'':`<p class="muted" style="text-align:center;margin-top:8px">あと${st.total-st.done}回、記録すると進めます。できなかった日も「できなかった」と記録してください。</p>`}
+${all?'':`<p class="muted" style="text-align:center;margin-top:8px">あと${st.total-st.done}回、記録すると進めます。できなかった日も「できなかった」と記録してください。${nextOpen(w)}</p>`}
 ${navBtns()}`}
 
 function vRecord(){
   const w=wk(),r=ui.rec,s=w.sessions[r.i];
   const rpeCap=['らくらく','ちょうどいい','少しきつい','きつい','ぎりぎり'];
   return `
-<button class="iconbtn" data-act="closeRec" type="button">‹ もどる</button>
-<h2 style="margin-top:12px">${DAYS[s.day]}曜日 ${h(s.menu)} ${s.minutes}分</h2>
-<div class="card">${exList(w,s.menu)}<p class="muted" style="margin:8px 0 0">ウォームアップ5分と、おわりのストレッチもやりましょう。種目は仮のサンプルです。</p></div>
+<button class="iconbtn" data-act="closeRec" type="button"><span class="back"><svg class="lu" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>もどる</span></button>
+<h2 style="margin-top:12px">${w.start?mdLabel(sDate(w,s)):DAYS[s.day]+'曜日'} ${h(s.menu)}<small class="muted" style="font-size:15px;font-weight:600;margin-left:8px">約${s.minutes}分</small></h2>
+<div class="card">${exList(w,s.menu)}<p class="muted" style="margin:8px 0 0">${MENU[s.menu]?'ウォームアップ5分と、おわりのストレッチもやりましょう。':'はじめに、その場足ぶみなどのウォームアップを5分。'}</p></div>
 <div class="label">やりましたか？</div>
 <div class="chips"><button class="chip" data-act="done" data-v="1" aria-pressed="${r.done===true}" type="button">やった</button>
 <button class="chip" data-act="done" data-v="0" aria-pressed="${r.done===false}" type="button">できなかった</button></div>
@@ -425,7 +676,7 @@ ${PARTS.map(p=>`<button class="chip" data-act="pain" data-v="${p}" aria-pressed=
 ${r.pain==='その他'?`<div class="label">どこが痛みましたか？(自由に書けます)</div>
 <input class="txt" data-bind="recNote" maxlength="30" value="${h(ui.recNote||'')}" placeholder="例: 手首、背中、ふくらはぎ" autocomplete="off" aria-label="痛い場所">
 <p class="muted">ここに書いた内容は、この端末の中だけに残ります。友達には見えません。</p>`:''}
-<button class="btn" data-act="saveRec" ${(r.done===null||(r.done&&!r.rpe))?'disabled':''} type="button">記録する</button>`}
+<div class="stickybar"><button class="btn" data-act="saveRec" ${(r.done===null||(r.done&&!r.rpe))?'disabled':''} type="button">記録する</button></div>`}
 
 const ACT={up:['up','来週は少し増やします'],hold:['','来週も同じ量です'],down:['down','来週は一段階らくにします'],refer:['refer','運動をお休みして、相談してください']};
 function vReview(){
@@ -459,18 +710,18 @@ ${navBtns()}
 <button class="btn sub" data-act="about" type="button">記録を消して最初からやる</button>`}
 
 function vAbout(){return `
-<button class="iconbtn" data-act="closeAbout" type="button">‹ もどる</button>
+<button class="iconbtn" data-act="closeAbout" type="button"><span class="back"><svg class="lu" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>もどる</span></button>
 <h2 style="margin-top:12px">設定</h2>
-${Social.ready&&S?`<h2>アカウント</h2>
+${Social.ready&&S?`<h2 class="sec">${ic('user-round')}アカウント</h2>
 <div class="card"><p style="margin:0 0 10px">${S.acct?'ログイン中: <b>'+h(S.acct.email)+'</b>':'ログインしていません。ログインすると、記録がクラウドに保存され、友達グループも使えます。'}</p>
 <button class="btn sub" data-act="openAccount" type="button" style="margin:0">${S.acct?'アカウント(クラウドに保存中)':'記録をクラウドに保存(ログイン)'}</button></div>`:''}
-<h2>表示の色</h2>
-<div class="chips" role="group" aria-label="表示の色">${[['auto','自動'],['light','ライト'],['dark','ダーク']].map(x=>`<button class="chip" data-act="setTheme" data-v="${x[0]}" aria-pressed="${getTheme()===x[0]}" type="button">${x[1]}</button>`).join('')}</div>
+<h2 class="sec">${ic('palette')}表示の色</h2>
+<div class="chips seg" role="group" aria-label="表示の色">${[['auto','自動'],['light','ライト'],['dark','ダーク']].map(x=>`<button class="chip" data-act="setTheme" data-v="${x[0]}" aria-pressed="${getTheme()===x[0]}" type="button">${x[1]}</button>`).join('')}</div>
 <p class="muted" style="margin-top:-4px">「自動」は、端末の設定にあわせます。</p>
-<h2>保存されるデータ</h2>
+<h2 class="sec">${ic('database')}保存されるデータ</h2>
 <div class="card"><p>記録はこの端末に保存されます。ログイン(任意)をした場合は、記録(メニュー、やった・できなかった、きつさ、痛みの場所)とニックネームが、あなたのアカウントだけが読める形でクラウドにも保存されます。友達グループ(登録した人だけ)に入った場合は、ニックネーム・今週の達成回数・つづけた週数・もらったスタンプが、グループの人に見える形で保存されます。痛み、きつさ、点数、メニューは送りません。</p>
 <p class="muted" style="margin:0">判定のルールは、痛み → 達成率・きつさ の順に確認し、痛みが同じ場所で週2回以上なら受診を勧めます。数字は仮の値です。</p></div>
-<h2>データを消す</h2>
+<h2 class="sec">${ic('trash-2')}データを消す</h2>
 <button class="btn ${ui.confirmReset?'':'sub'}" data-act="reset" type="button">${ui.confirmReset?'本当に消す(もう一度押す)':'記録をすべて消す'}</button>
 ${S&&S.acct?'<p class="muted" style="margin-top:8px">ログイン中のクラウドの記録は、これでは消えません。上の「アカウント」から、アカウントとクラウドの記録を削除できます。</p>':''}`}
 
@@ -478,7 +729,10 @@ function render(keep){
   const sc=screen();
   const map={welcome:vWelcome,q:vQ,consult:vConsult,result:vResult,home:vHome,record:vRecord,review:vReview,stop:vStop,finished:vFinished,about:vAbout,badges:vBadges,group:vGroup,account:vAccount};
   $.innerHTML=map[sc]();
-  document.getElementById('aboutBtn').hidden=!S||sc==='about'||sc==='badges'||sc==='group'||sc==='account';
+  const TAB={home:'home',review:'home',stop:'home',finished:'home',badges:'badges',group:'group',about:'about'};
+  const showTabs=!!S&&!!TAB[sc];
+  document.body.classList.toggle('tabs',showTabs);
+  document.querySelectorAll('#tabbar .tab').forEach(t=>{if(t.dataset.v===TAB[sc]) t.setAttribute('aria-current','page'); else t.removeAttribute('aria-current')});
   if(!keep) window.scrollTo(0,0);
   if(sc==='badges') paintCard();
 }
@@ -582,18 +836,19 @@ function myStats(){
   const w=wk(),sm=summarize(S.weeks,S.status==='finished');
   return {week:w.n,done:w.sessions.filter(x=>x.done===true).length,planned:w.sessions.length,streak:sm.streak,total:sm.totalDone,sm};
 }
-function navBtns(){return '<div class="two"><button class="btn sub" data-act="openBadges" type="button">バッジと記録カード</button><button class="btn sub" data-act="openGroup" type="button">なかま</button></div>'}
+function navBtns(){return ''}   // バッジ・友達は、下のタブへ移した
 
+const BADGE_IC={first:'footprints',three:'dumbbell',perfect:'circle-check-big',painfree:'shield-check',streak2:'flame',finished:'trophy'};
 function vBadges(){
   const st=myStats(),b=earnedBadges(st.sm),n=b.filter(x=>x.earned).length;
-  return `<button class="iconbtn" data-act="closeSub" type="button">‹ もどる</button>
+  return `<button class="iconbtn" data-act="closeSub" type="button"><span class="back"><svg class="lu" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>もどる</span></button>
 <h2 style="margin-top:12px">バッジと記録カード</h2>
 <div class="stats"><div class="stat"><span class="muted">つづけた週</span><b>${st.streak}</b></div><div class="stat"><span class="muted">合計</span><b>${st.total}回</b></div></div>
-<div class="bgrid">${b.map(x=>`<div class="bd ${x.earned?'on':'off'}"><b>${x.earned?'★ ':'☆ '}${h(x.name)}</b><br><span class="muted">${h(x.desc)}</span></div>`).join('')}</div>
+<div class="bgrid">${b.map(x=>`<div class="bd ${x.earned?'on':'off'}"><span class="bi">${ic(BADGE_IC[x.id]||'award')}</span><div><b>${h(x.name)}</b><span class="sr">${x.earned?'(獲得ずみ)':'(まだ)'}</span><br><span class="muted">${h(x.desc)}</span></div></div>`).join('')}</div>
 <p class="muted" style="margin-top:8px">バッジ ${n} / ${b.length}　※「つづけた週」は、予定の6割以上できた週が続いた数です。</p>
 <h2 style="margin-top:18px">記録カード</h2>
 <img id="cardimg" class="cardimg" alt="今週の記録カード" width="1080" height="1080">
-<button class="btn" data-act="shareCard" type="button">友達に送る</button>
+<button class="btn" data-act="shareCard" type="button">${ic('share-2')}友達に送る</button>
 <p class="muted" style="margin-top:8px">送るのは、この画像だけです。名前や、痛みの記録は入っていません。</p>
 ${ui.msg?`<p class="msgline" role="status">${h(ui.msg)}</p>`:''}`}
 
@@ -603,7 +858,7 @@ async function makeCard(){
   try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1000))])}catch(e){}
   const c=document.createElement('canvas');c.width=1080;c.height=1080;
   const g=c.getContext('2d');
-  const F='"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif';
+  const F='-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif';
   g.fillStyle='#13322B';g.fillRect(0,0,1080,1080);
   g.textBaseline='alphabetic';
   g.font='900 56px '+F;
@@ -708,14 +963,14 @@ function copyCode(){
 }
 
 function vGroup(){
-  const back='<button class="iconbtn" data-act="closeSub" type="button">‹ もどる</button>';
-  if(!Social.ready) return back+`<h2 style="margin-top:12px">なかま</h2>
+  const back='<button class="iconbtn" data-act="closeSub" type="button"><span class="back"><svg class="lu" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>もどる</span></button>';
+  if(!Social.ready) return back+`<h2 style="margin-top:12px">友達</h2>
 <div class="card"><p>友達と記録を見せ合う機能は、いま準備中です。</p><p class="muted" style="margin:0">準備ができると、ここから合言葉でグループに入れます。</p></div>`;
   const msg=ui.msg?`<p class="msgline" role="status">${h(ui.msg)}</p>`:'';
-  if(!S.acct) return back+`<h2 style="margin-top:12px">なかま</h2>
+  if(!S.acct) return back+`<h2 style="margin-top:12px">友達</h2>
 <div class="card"><h2>グループには、登録が必要です</h2><p>友達グループは、アカウント登録(メールアドレスとパスワード)をした人だけが使えます。登録すると、記録のクラウド保存もできます。</p><p class="muted" style="margin:0">メールアドレスは、ログインの確認だけに使います。グループの人には、見えません。</p></div>
 <button class="btn" data-act="goRegister" type="button">登録する・ログインする</button>`;
-  if(!S.group) return back+`<h2 style="margin-top:12px">なかま</h2>
+  if(!S.group) return back+`<h2 style="margin-top:12px">友達</h2>
 <div class="card"><h2>見せ合うのは、これだけ</h2><p class="muted" style="margin:0">ニックネーム、今週の達成回数、つづけた週数、もらったスタンプ。痛み・きつさ・点数・メニューは、見せません。本名は使わないでください。</p></div>
 <div class="label">ニックネーム(10文字まで)</div>
 <input class="txt" data-bind="nickIn" maxlength="10" value="${h(ui.nickIn)}" autocomplete="off" aria-label="ニックネーム">
@@ -731,15 +986,15 @@ function vGroup(){
     return `<div class="mem ${mine?'me':''}"><div class="top"><b>${h(m.nick)}${mine?'(あなた)':''}</b><span class="muted">第${m.week}週 ${m.done}/${m.planned}回</span></div>
 <div class="muted">つづけた週 ${m.streak}　合計 ${m.total}回${got.length?'　'+got.map(x=>KINDS[x[0]][0]+x[1]).join(' '):''}</div>
 ${mine?'':`<div class="stamps">${Object.keys(KINDS).map(k=>`<button class="stampbtn" data-act="stamp" data-to="${h(m.uid)}" data-kind="${k}" aria-label="${h(m.nick)}さんに${KINDS[k][1]}を送る" type="button">${KINDS[k][0]} ${KINDS[k][1]}</button>`).join('')}</div>`}</div>`}).join('');
-  return back+`<h2 style="margin-top:12px">なかま</h2>
+  return back+`<h2 style="margin-top:12px">友達</h2>
 <div class="card"><span class="muted">合言葉(友達に教えてください)</span><div class="code" aria-label="合言葉">${h(S.group.code)}</div>
-<button class="btn sub" data-act="copyCode" type="button">合言葉をコピー</button>
+<button class="btn sub" data-act="copyCode" type="button">${ic('copy')}合言葉をコピー</button>
 <p class="muted" style="margin:10px 0 0">この8文字を知っている人は、だれでも入れます。知らない人には教えないでください。</p></div>
 <h2>メンバー ${g?list.length:'…'} / ${MAX_MEMBERS}人</h2>
 ${g?rows:'<p class="muted">読みこみ中です…</p>'}
 ${ui.gerr?'<p class="msgline" role="status">更新できませんでした。電波を確認してください。</p>':''}
 <p class="muted">順位はつけません。人と比べず、自分のペースで続けましょう。</p>
-<button class="btn sub" data-act="groupRefresh" ${ui.busy?'disabled':''} type="button">更新する</button>
+<button class="btn sub" data-act="groupRefresh" ${ui.busy?'disabled':''} type="button">${ic('refresh-cw')}更新する</button>
 <button class="btn ${ui.confirmLeave?'':'sub'}" data-act="groupLeave" ${ui.busy?'disabled':''} type="button">${ui.confirmLeave?'本当に出る(もう一度押す)':'グループから出る'}</button>${msg}`;
 }
 setInterval(()=>{if(ui.sub==='group'&&S&&S.group&&!ui.busy&&Social.ready) refreshGroup()},30000);
@@ -859,7 +1114,7 @@ async function cloudNow(){
 function fmtTime(d){const z=n=>String(n).padStart(2,'0');return (d.getMonth()+1)+'/'+d.getDate()+' '+z(d.getHours())+':'+z(d.getMinutes())}
 
 function vAccount(){
-  const back='<button class="iconbtn" data-act="closeSub" type="button">‹ もどる</button>';
+  const back='<button class="iconbtn" data-act="closeSub" type="button"><span class="back"><svg class="lu" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>もどる</span></button>';
   if(!Social.ready) return back+`<h2 style="margin-top:12px">アカウント</h2><div class="card"><p style="margin:0">ログインは、いま準備中です。</p></div>`;
   const msg=ui.msg?`<p class="msgline" role="status">${h(ui.msg)}</p>`:'';
   if(ui.conflict) return back+`<h2 style="margin-top:12px">どちらの記録を使いますか？</h2>
@@ -872,13 +1127,13 @@ function vAccount(){
 <p class="muted" style="margin:8px 0 0">${ui.cloudErr?'クラウドに保存できませんでした。電波を確認して、「いますぐ保存」を押してください。':(ui.lastSaved?'最後に保存: '+fmtTime(ui.lastSaved):'記録をつけると、自動でクラウドに保存されます。')}</p></div>
 <div class="card"><h2>クラウドに保存される内容</h2><p class="muted" style="margin:0">メニューの記録(やった・できなかった、きつさ、痛みの場所)、ニックネーム、グループの合言葉。あなたのアカウントだけが読めます。</p></div>
 <button class="btn" data-act="cloudNow" ${ui.busy?'disabled':''} type="button">いますぐ保存</button>
-<button class="btn sub" data-act="acctLogout" ${ui.busy?'disabled':''} type="button">ログアウト</button>
+<button class="btn sub" data-act="acctLogout" ${ui.busy?'disabled':''} type="button">${ic('log-out')}ログアウト</button>
 <button class="btn ${ui.confirmDel?'':'sub'}" data-act="acctDelete" ${ui.busy?'disabled':''} type="button">${ui.confirmDel?'本当に削除する(もう一度押す)':'アカウントと、クラウドの記録を削除'}</button>${msg}`;
   const reg=ui.acctMode==='register'&&!!S;
   return back+`<h2 style="margin-top:12px">${S?'記録をクラウドに保存':'ログインして、記録を戻す'}</h2>
 ${ui.acctLost?'<p class="msgline" role="status">ログインが切れました。もう一度ログインしてください。</p>':''}
 <div class="card"><p>ログインすると、記録がクラウドに保存されます。機種変更や、ブラウザのデータを消したときも、同じメールアドレスでログインすれば、記録を戻せます。</p>
-<p class="muted" style="margin:0">記録をつけるだけなら、ログインは要りません。友達グループ(なかま)を使うときは、登録が必要です。メールアドレスは、ログインの確認だけに使います。</p></div>
+<p class="muted" style="margin:0">記録をつけるだけなら、ログインは要りません。友達グループを使うときは、登録が必要です。メールアドレスは、ログインの確認だけに使います。</p></div>
 ${S?`<div class="chips"><button class="chip" data-act="acctMode" data-v="register" aria-pressed="${reg}" type="button">新しく登録</button><button class="chip" data-act="acctMode" data-v="login" aria-pressed="${!reg}" type="button">ログイン</button></div>`:''}
 <div class="label">メールアドレス</div>
 <input class="txt" type="email" inputmode="email" data-bind="emailIn" value="${h(ui.emailIn)}" autocomplete="email" autocapitalize="none" aria-label="メールアドレス">
@@ -888,9 +1143,11 @@ ${S?`<div class="chips"><button class="chip" data-act="acctMode" data-v="registe
 ${reg?'':`<button class="btn sub" data-act="acctReset" ${ui.busy?'disabled':''} type="button">パスワードを忘れた</button>`}${msg}`;
 }
 
-function newWeek(n,level,factor,lighten){
-  const sessions=buildWeek(level,factor,S.days).map(s=>({day:s.day,menu:s.menu,minutes:s.minutes,done:null,rpe:null,pain:null}));
-  return {n,level,factor,lighten:lighten||[],sessions,review:null};
+function newWeek(n,level,factor,lighten,start,days){
+  const sessions=buildWeek(level,factor,days||S.days).map(s=>({day:s.day,menu:s.menu,minutes:s.minutes,done:null,rpe:null,pain:null}));
+  const w={n,level,factor,lighten:lighten||[],sessions,review:null};
+  if(start) w.start=start;   // 週の始まり(日曜)の日付。古い記録には、ない(制限なしで動く)
+  return w;
 }
 
 document.addEventListener('click',e=>{
@@ -909,22 +1166,23 @@ document.addEventListener('click',e=>{
     case 'restartIntake': ui.screen='q';ui.q=0;ui.ans={};ui.warn=null;break;
     case 'start': {
       const r=ui.result;
-      S={v:1,status:'active',days:ui.days.slice(),startLevel:r.startLevel,total:r.total,cur:0,weeks:[]};
-      S.weeks.push(newWeek(1,r.startLevel,1.0,[]));
+      S={v:1,status:'active',days:ui.days.slice(),startLevel:r.startLevel,total:r.total,cur:0,weeks:[],startDate:todayISO()};
+      const pl=planStart(todayISO(),S.days,2);
+      S.weeks.push(newWeek(1,r.startLevel,1.0,[],pl.weekStart,pl.days));
       ui.screen=null;save();break}
-    case 'open': {ui.exOpen={};const i=Number(b.dataset.i),s=wk().sessions[i];ui.rec={i,done:s.done,rpe:s.rpe,pain:s.pain};ui.recNote=s.painNote||'';break}
+    case 'open': {ui.exOpen={};const i=Number(b.dataset.i),s=wk().sessions[i];if(isLocked(wk(),s)) break;ui.rec={i,done:s.done,rpe:s.rpe,pain:s.pain};ui.recNote=s.painNote||'';break}
     case 'closeRec': ui.rec=null;break;
     case 'done': ui.rec.done=v==='1'; if(!ui.rec.done) ui.rec.rpe=null; break;
     case 'rpe': ui.rec.rpe=Number(v);break;
     case 'pain': ui.rec.pain=v||null;break;
-    case 'saveRec': {const s=wk().sessions[ui.rec.i];s.done=ui.rec.done;s.rpe=ui.rec.done?ui.rec.rpe:null;s.pain=ui.rec.pain;s.painNote=(ui.rec.pain==='その他')?(String(ui.recNote||'').replace(/[\s\u3000]+/g,' ').trim().slice(0,30)||null):null;ui.rec=null;ui.recNote='';save();syncGroup();break}
+    case 'saveRec': {const s=wk().sessions[ui.rec.i];if(isLocked(wk(),s)){ui.rec=null;break}s.done=ui.rec.done;s.rpe=ui.rec.done?ui.rec.rpe:null;s.pain=ui.rec.pain;s.painNote=(ui.rec.pain==='その他')?(String(ui.recNote||'').replace(/[\s\u3000]+/g,' ').trim().slice(0,30)||null):null;ui.rec=null;ui.recNote='';save();syncGroup();break}
     case 'review': {
       const w=wk();
       const recs=w.sessions.map(s=>({planned:true,done:s.done,rpe:s.rpe,pain:s.pain}));
       const r=judgeWeek(recs,{level:w.level,volumeFactor:w.factor},w.n);
       w.review={action:r.action,reason:r.reason,achievement:r.achievement,avgRpe:r.avgRpe,lightenParts:r.lightenParts||null,next:r.next};
       save();syncGroup();break}
-    case 'nextWeek': {const w=wk(),nx=w.review.next;S.weeks.push(newWeek(w.n+1,nx.level,nx.volumeFactor,w.review.lightenParts||[]));S.cur+=1;save();syncGroup();break}
+    case 'nextWeek': {const w=wk(),nx=w.review.next;S.weeks.push(newWeek(w.n+1,nx.level,nx.volumeFactor,w.review.lightenParts||[],w.start?addDays(w.start,7):null,null));S.cur+=1;save();syncGroup();break}
     case 'goStop': S.status='referred';save();break;
     case 'finish': S.status='finished';save();syncGroup();break;
     case 'about': ui.about=true;ui.confirmReset=false;break;
@@ -933,6 +1191,13 @@ document.addEventListener('click',e=>{
     case 'exToggle': {const n=b.dataset.n;ui.exOpen[n]=!ui.exOpen[n];render(true);return}
     case 'qExit': ui.screen=null;ui.warn=null;ui.q=0;break;
     case 'closeAbout': ui.about=false;ui.confirmReset=false;break;
+    case 'tab': {
+      if(!S) break;
+      ui.about=false;ui.confirmReset=false;ui.sub=null;ui.msg='';ui.from=null;ui.confirmLeave=false;ui.conflict=null;ui.confirmDel=false;ui.rec=null;
+      if(v==='about'){ui.about=true}
+      else if(v==='badges'){ui.sub='badges';if(ui.cardUrl){try{URL.revokeObjectURL(ui.cardUrl)}catch(err){}}ui.cardUrl=null}
+      else if(v==='group'){ui.sub='group';if(S.group&&Social.ready){syncGroup().then(refreshGroup)}}
+      break}
     case 'openBadges': ui.sub='badges';ui.msg='';if(ui.cardUrl){try{URL.revokeObjectURL(ui.cardUrl)}catch(err){}}ui.cardUrl=null;break;
     case 'openGroup': ui.sub='group';ui.msg='';ui.confirmLeave=false;if(S.group&&Social.ready){syncGroup().then(refreshGroup)}break;
     case 'closeSub': ui.sub=null;ui.msg='';ui.confirmLeave=false;ui.conflict=null;ui.confirmDel=false;if(ui.from==='about'){ui.about=true}ui.from=null;break;
@@ -964,6 +1229,7 @@ document.addEventListener('click',e=>{
 if(Social.ready&&S&&S.acct){Social.peek().then(a=>{if(!a){S.acct=null;ui.acctLost=true;save();render(true)}}).catch(()=>{})}
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.bind){ui[t.dataset.bind]=t.value}});
 applyTheme(getTheme());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S) render(true)});
 if(NP&&!S){
   // 起動時、ブラウザ側の保存が空でも、Preferencesに残っていれば復元する
   NP.get({key:KEY}).then(r=>{try{if(r&&r.value){S=JSON.parse(r.value);localStorage.setItem(KEY,r.value)}}catch(e){} render()}).catch(()=>render());
