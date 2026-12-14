@@ -243,6 +243,18 @@ body.tabs main>[data-act="closeSub"]:first-child+h2,body.tabs main>[data-act="cl
 .bd.on .bi{background:var(--accent);color:var(--on-accent)}
 h2.sec{display:flex;align-items:center;gap:6px}
 h2.sec .lu{width:16px;height:16px}
+#toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:50;
+  display:flex;align-items:center;gap:8px;padding:12px 18px;border-radius:var(--r-full);background:var(--ink);color:var(--bg);font-size:15px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.2);transition:opacity .2s,transform .2s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast .lu{width:18px;height:18px}
+#toast span{white-space:nowrap}
+.hist .hh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 8px}
+.hist .hh .pill{white-space:nowrap}
+.hl{list-style:none;margin:0;padding:0}
+.hl li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:.5px solid var(--line);font-size:15px}
+.hl .hd{min-width:78px;font-weight:700;font-variant-numeric:tabular-nums}
+.hl .lu{width:18px;height:18px;color:var(--muted)}
+.hl li.done .lu{color:var(--up)}.hl li.skip .lu{color:var(--down)}.hl li.pain .lu{color:var(--stop)}
 </style>
 </head>
 <body>
@@ -512,7 +524,7 @@ const EXGUIDE={
  '腕立て伏せ(壁)':{how:['壁から腕1本ぶん離れて立つ。手はかたの高さ','体を一直線にしたまま、ひじを曲げて壁に近づく','壁を押して、元にもどる'],ng:'かたが痛いときは、壁に近づく深さを浅くするか、休んでください。'}
 };
 // アイコン: Lucide (https://lucide.dev, ISCライセンス) v1.91.0 の線画をそのまま埋め込み
-const ICON={"house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "award": "<path d=\"m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526\" /> <circle cx=\"12\" cy=\"8\" r=\"6\" />", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" />", "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\" /> <path d=\"M12 2v2\" /> <path d=\"M12 20v2\" /> <path d=\"m4.93 4.93 1.41 1.41\" /> <path d=\"m17.66 17.66 1.41 1.41\" /> <path d=\"M2 12h2\" /> <path d=\"M20 12h2\" /> <path d=\"m6.34 17.66-1.41 1.41\" /> <path d=\"m19.07 4.93-1.41 1.41\" />", "moon": "<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\" />", "sun-moon": "<path d=\"M12 2v2\" /> <path d=\"M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715\" /> <path d=\"M16 12a4 4 0 0 0-4-4\" /> <path d=\"m19 5-1.256 1.256\" /> <path d=\"M20 12h2\" />", "clipboard-list": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\" /> <path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\" /> <path d=\"M12 11h4\" /> <path d=\"M12 16h4\" /> <path d=\"M8 11h.01\" /> <path d=\"M8 16h.01\" />", "trending-up": "<path d=\"M16 7h6v6\" /> <path d=\"m22 7-8.5 8.5-5-5L2 17\" />", "shield-check": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />", "chevron-left": "<path d=\"m15 18-6-6 6-6\" />", "chevron-right": "<path d=\"m9 18 6-6-6-6\" />", "check": "<path d=\"M20 6 9 17l-5-5\" />", "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />", "triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" />", "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />", "footprints": "<path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0\" /> <path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0\" /> <path d=\"M16 17h4\" /> <path d=\"M4 13h4\" />", "dumbbell": "<path d=\"M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z\" /> <path d=\"m2.5 21.5 1.4-1.4\" /> <path d=\"m20.1 3.9 1.4-1.4\" /> <path d=\"M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z\" /> <path d=\"m9.6 14.4 4.8-4.8\" />", "circle-check-big": "<path d=\"M21.801 10A10 10 0 1 1 17 3.335\" /> <path d=\"m9 11 3 3L22 4\" />", "flame": "<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\" />", "trophy": "<path d=\"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2\" /> <path d=\"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2\" /> <path d=\"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3\" /> <path d=\"M4 22h16\" /> <path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\" /> <path d=\"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3\" />", "user-round": "<circle cx=\"12\" cy=\"8\" r=\"5\" /> <path d=\"M20 21a8 8 0 0 0-16 0\" />", "palette": "<path d=\"M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z\" /> <circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\" /> <circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\" /> <circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\" /> <circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />", "database": "<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\" /> <path d=\"M3 5v14a9 3 0 0 0 18 0V5\" /> <path d=\"M3 12a9 3 0 0 0 18 0\" />", "trash-2": "<path d=\"M10 11v6\" /> <path d=\"M14 11v6\" /> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /> <path d=\"M3 6h18\" /> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" />", "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /> <path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />", "share-2": "<circle cx=\"18\" cy=\"5\" r=\"3\" /> <circle cx=\"6\" cy=\"12\" r=\"3\" /> <circle cx=\"18\" cy=\"19\" r=\"3\" /> <line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\" /> <line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\" />", "log-out": "<path d=\"m16 17 5-5-5-5\" /> <path d=\"M21 12H9\" /> <path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\" />", "refresh-cw": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /> <path d=\"M21 3v5h-5\" /> <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /> <path d=\"M8 16H3v5\" />"};
+const ICON={"house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "award": "<path d=\"m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526\" /> <circle cx=\"12\" cy=\"8\" r=\"6\" />", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" />", "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\" /> <path d=\"M12 2v2\" /> <path d=\"M12 20v2\" /> <path d=\"m4.93 4.93 1.41 1.41\" /> <path d=\"m17.66 17.66 1.41 1.41\" /> <path d=\"M2 12h2\" /> <path d=\"M20 12h2\" /> <path d=\"m6.34 17.66-1.41 1.41\" /> <path d=\"m19.07 4.93-1.41 1.41\" />", "moon": "<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\" />", "sun-moon": "<path d=\"M12 2v2\" /> <path d=\"M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715\" /> <path d=\"M16 12a4 4 0 0 0-4-4\" /> <path d=\"m19 5-1.256 1.256\" /> <path d=\"M20 12h2\" />", "clipboard-list": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\" /> <path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\" /> <path d=\"M12 11h4\" /> <path d=\"M12 16h4\" /> <path d=\"M8 11h.01\" /> <path d=\"M8 16h.01\" />", "trending-up": "<path d=\"M16 7h6v6\" /> <path d=\"m22 7-8.5 8.5-5-5L2 17\" />", "shield-check": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />", "chevron-left": "<path d=\"m15 18-6-6 6-6\" />", "chevron-right": "<path d=\"m9 18 6-6-6-6\" />", "check": "<path d=\"M20 6 9 17l-5-5\" />", "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />", "triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" />", "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />", "footprints": "<path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0\" /> <path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0\" /> <path d=\"M16 17h4\" /> <path d=\"M4 13h4\" />", "dumbbell": "<path d=\"M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z\" /> <path d=\"m2.5 21.5 1.4-1.4\" /> <path d=\"m20.1 3.9 1.4-1.4\" /> <path d=\"M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z\" /> <path d=\"m9.6 14.4 4.8-4.8\" />", "circle-check-big": "<path d=\"M21.801 10A10 10 0 1 1 17 3.335\" /> <path d=\"m9 11 3 3L22 4\" />", "flame": "<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\" />", "trophy": "<path d=\"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2\" /> <path d=\"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2\" /> <path d=\"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3\" /> <path d=\"M4 22h16\" /> <path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\" /> <path d=\"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3\" />", "user-round": "<circle cx=\"12\" cy=\"8\" r=\"5\" /> <path d=\"M20 21a8 8 0 0 0-16 0\" />", "palette": "<path d=\"M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z\" /> <circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\" /> <circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\" /> <circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\" /> <circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />", "database": "<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\" /> <path d=\"M3 5v14a9 3 0 0 0 18 0V5\" /> <path d=\"M3 12a9 3 0 0 0 18 0\" />", "trash-2": "<path d=\"M10 11v6\" /> <path d=\"M14 11v6\" /> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /> <path d=\"M3 6h18\" /> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" />", "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /> <path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />", "share-2": "<circle cx=\"18\" cy=\"5\" r=\"3\" /> <circle cx=\"6\" cy=\"12\" r=\"3\" /> <circle cx=\"18\" cy=\"19\" r=\"3\" /> <line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\" /> <line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\" />", "log-out": "<path d=\"m16 17 5-5-5-5\" /> <path d=\"M21 12H9\" /> <path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\" />", "refresh-cw": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /> <path d=\"M21 3v5h-5\" /> <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /> <path d=\"M8 16H3v5\" />", "history": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" /> <path d=\"M12 7v5l4 2\" />", "circle-dashed": "<path d=\"M10.1 2.182a10 10 0 0 1 3.8 0\" /> <path d=\"M13.9 21.818a10 10 0 0 1-3.8 0\" /> <path d=\"M17.609 3.721a10 10 0 0 1 2.69 2.7\" /> <path d=\"M2.182 13.9a10 10 0 0 1 0-3.8\" /> <path d=\"M20.279 17.609a10 10 0 0 1-2.7 2.69\" /> <path d=\"M21.818 10.1a10 10 0 0 1 0 3.8\" /> <path d=\"M3.721 6.391a10 10 0 0 1 2.7-2.69\" /> <path d=\"M6.391 20.279a10 10 0 0 1-2.69-2.7\" />"};
 function ic(n,c){return '<svg class="lu'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+ICON[n]+'</svg>'}
 const THEME_KEY='firststep4.theme';
 function getTheme(){try{const t=localStorage.getItem(THEME_KEY);return t==='light'||t==='dark'?t:'auto'}catch(e){return 'auto'}}
@@ -655,6 +667,7 @@ ${(w.lighten&&w.lighten.length)?`<div class="card stripe down"><b>先週の痛�
 ${w.sessions.map((s,i)=>{const [c,t]=sessLabel(s,w);const lk=c==='locked';return `<button class="row ${c}" data-act="open" data-i="${i}" ${lk?'disabled':''} type="button"><span class="day">${w.start?mdLabel(sDate(w,s)).replace(/\(.\)/,''):DAYS[s.day]}${w.start?'<small>'+DAYS[s.day]+'</small>':''}</span><span class="main"><b>${h(s.menu)}</b> ・ ${s.minutes}分<br><span class="sub">${SESS_IC[c]?ic(SESS_IC[c]):''}${h(t)}</span></span><span aria-hidden="true">${ic('chevron-right','chev')}</span></button>`}).join('')}
 <button class="btn" data-act="review" ${all?'':'disabled'} type="button">今週をふりかえる</button>
 ${all?'':`<p class="muted" style="text-align:center;margin-top:8px">あと${st.total-st.done}回、記録すると進めます。できなかった日も「できなかった」と記録してください。${nextOpen(w)}</p>`}
+<button class="btn sub" data-act="openHistory" type="button">${ic('history')}これまでの記録を見る</button>
 ${navBtns()}`}
 
 function vRecord(){
@@ -727,7 +740,7 @@ ${S&&S.acct?'<p class="muted" style="margin-top:8px">ログイン中のクラウ
 
 function render(keep){
   const sc=screen();
-  const map={welcome:vWelcome,q:vQ,consult:vConsult,result:vResult,home:vHome,record:vRecord,review:vReview,stop:vStop,finished:vFinished,about:vAbout,badges:vBadges,group:vGroup,account:vAccount};
+  const map={welcome:vWelcome,q:vQ,consult:vConsult,result:vResult,home:vHome,record:vRecord,review:vReview,stop:vStop,finished:vFinished,about:vAbout,badges:vBadges,history:vHistory,group:vGroup,account:vAccount};
   $.innerHTML=map[sc]();
   const TAB={home:'home',review:'home',stop:'home',finished:'home',badges:'badges',group:'group',about:'about'};
   const showTabs=!!S&&!!TAB[sc];
@@ -839,12 +852,28 @@ function myStats(){
 function navBtns(){return ''}   // バッジ・友達は、下のタブへ移した
 
 const BADGE_IC={first:'footprints',three:'dumbbell',perfect:'circle-check-big',painfree:'shield-check',streak2:'flame',finished:'trophy'};
+function vHistory(){
+  const back='<button class="iconbtn" data-act="closeSub" type="button"><span class="back">'+ic('chevron-left')+'もどる</span></button>';
+  const weeks=S.weeks.slice().reverse();
+  const total=S.weeks.reduce((a,w)=>a+w.sessions.filter(x=>x.done===true).length,0);
+  const miss=S.weeks.reduce((a,w)=>a+w.sessions.filter(x=>x.done===false).length,0);
+  return back+`<h2 style="margin-top:12px">これまでの記録</h2>
+<div class="stats"><div class="stat"><span class="muted">やった</span><b>${total}回</b></div><div class="stat"><span class="muted">できなかった</span><b>${miss}回</b></div></div>
+${weeks.map(w=>{
+  const a=w.review?ACT[w.review.action]:null;
+  const d=w.sessions.filter(x=>x.done===true).length;
+  return `<section class="card hist"><div class="hh"><div><b>第${w.n}週</b>${w.start?`<span class="muted"> ${mdLabel(w.start)} 〜 ${mdLabel(addDays(w.start,6))}</span>`:''}</div>${a?`<span class="pill ${a[0]}">${h(a[1])}</span>`:'<span class="pill lvl">今週</span>'}</div>
+<p class="muted" style="margin:2px 0 8px">レベル${w.level}・${d}/${w.sessions.length}回やった</p>
+<ul class="hl">${w.sessions.map(x=>{const [c,t0]=sessLabel(x,w);const t=c==='locked'?'これから':t0;const icn=SESS_IC[c]||'circle-dashed';
+  return `<li class="${c||'none'}">${ic(icn)}<span class="hd">${w.start?mdLabel(sDate(w,x)):DAYS[x.day]+'曜日'}</span><span>${h(t)}</span></li>`}).join('')}</ul></section>`}).join('')}`;
+}
 function vBadges(){
   const st=myStats(),b=earnedBadges(st.sm),n=b.filter(x=>x.earned).length;
   return `<button class="iconbtn" data-act="closeSub" type="button"><span class="back"><svg class="lu" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>もどる</span></button>
 <h2 style="margin-top:12px">バッジと記録カード</h2>
 <div class="stats"><div class="stat"><span class="muted">つづけた週</span><b>${st.streak}</b></div><div class="stat"><span class="muted">合計</span><b>${st.total}回</b></div></div>
 <div class="bgrid">${b.map(x=>`<div class="bd ${x.earned?'on':'off'}"><span class="bi">${ic(BADGE_IC[x.id]||'award')}</span><div><b>${h(x.name)}</b><span class="sr">${x.earned?'(獲得ずみ)':'(まだ)'}</span><br><span class="muted">${h(x.desc)}</span></div></div>`).join('')}</div>
+<button class="btn sub" data-act="openHistory" type="button">${ic('history')}これまでの記録を見る</button>
 <p class="muted" style="margin-top:8px">バッジ ${n} / ${b.length}　※「つづけた週」は、予定の6割以上できた週が続いた数です。</p>
 <h2 style="margin-top:18px">記録カード</h2>
 <img id="cardimg" class="cardimg" alt="今週の記録カード" width="1080" height="1080">
@@ -955,9 +984,16 @@ async function leaveGroup(){
   catch(e){ui.msg='グループから出ました。(通信できなかったので、相手の画面には少し残るかもしれません)'}
   S.group=null;ui.gdata=null;ui.confirmLeave=false;ui.busy=false;save();render(true);
 }
+let toastTimer=null;
+function toast(msg){
+  let t=document.getElementById('toast');
+  if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');document.body.appendChild(t)}
+  t.innerHTML=ic('check')+'<span>'+h(msg)+'</span>';t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2200);
+}
 function copyCode(){
   const code=S.group.code;
-  const done=()=>{ui.msg='合言葉をコピーしました。';render(true)};
+  const done=()=>{ui.copied=true;render(true);toast('合言葉をコピーしました');setTimeout(()=>{ui.copied=false;if(ui.sub==='group')render(true)},2200)};
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).then(done).catch(()=>{ui.msg='コピーできませんでした。合言葉を見て、友達に伝えてください。';render(true)})}
   else{ui.msg='コピーできませんでした。合言葉を見て、友達に伝えてください。';render(true)}
 }
@@ -988,7 +1024,7 @@ function vGroup(){
 ${mine?'':`<div class="stamps">${Object.keys(KINDS).map(k=>`<button class="stampbtn" data-act="stamp" data-to="${h(m.uid)}" data-kind="${k}" aria-label="${h(m.nick)}さんに${KINDS[k][1]}を送る" type="button">${KINDS[k][0]} ${KINDS[k][1]}</button>`).join('')}</div>`}</div>`}).join('');
   return back+`<h2 style="margin-top:12px">友達</h2>
 <div class="card"><span class="muted">合言葉(友達に教えてください)</span><div class="code" aria-label="合言葉">${h(S.group.code)}</div>
-<button class="btn sub" data-act="copyCode" type="button">${ic('copy')}合言葉をコピー</button>
+<button class="btn sub" data-act="copyCode" type="button">${ui.copied?ic('check')+'コピーしました':ic('copy')+'合言葉をコピー'}</button>
 <p class="muted" style="margin:10px 0 0">この8文字を知っている人は、だれでも入れます。知らない人には教えないでください。</p></div>
 <h2>メンバー ${g?list.length:'…'} / ${MAX_MEMBERS}人</h2>
 ${g?rows:'<p class="muted">読みこみ中です…</p>'}
@@ -1198,6 +1234,7 @@ document.addEventListener('click',e=>{
       else if(v==='badges'){ui.sub='badges';if(ui.cardUrl){try{URL.revokeObjectURL(ui.cardUrl)}catch(err){}}ui.cardUrl=null}
       else if(v==='group'){ui.sub='group';if(S.group&&Social.ready){syncGroup().then(refreshGroup)}}
       break}
+    case 'openHistory': ui.sub='history';ui.msg='';break;
     case 'openBadges': ui.sub='badges';ui.msg='';if(ui.cardUrl){try{URL.revokeObjectURL(ui.cardUrl)}catch(err){}}ui.cardUrl=null;break;
     case 'openGroup': ui.sub='group';ui.msg='';ui.confirmLeave=false;if(S.group&&Social.ready){syncGroup().then(refreshGroup)}break;
     case 'closeSub': ui.sub=null;ui.msg='';ui.confirmLeave=false;ui.conflict=null;ui.confirmDel=false;if(ui.from==='about'){ui.about=true}ui.from=null;break;
